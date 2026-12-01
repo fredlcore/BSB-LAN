@@ -7990,9 +7990,9 @@ active_cmdtbl_size = sizeof(cmdtbl)/sizeof(cmdtbl[0]);
   }
   printFmtToDebug("BSB-LAN version: %s\r\n", BSB_VERSION);
 #if defined(ESP32)
-  printFmtToDebug("Microcontroller: %s\r\n", ARDUINO_BOARD);
+  printFmtToDebug("Compiled for microcontroller: %s\r\n", ARDUINO_BOARD);
 #else
-  printFmtToDebug("Microcontroller: %s\r\n", USB_PRODUCT);
+  printFmtToDebug("Compiled for microcontroller: %s\r\n", USB_PRODUCT);
 #endif
 // BSB/LPB/PPS bus init
   byte temp_bus_pins[2];
