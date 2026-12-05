@@ -2443,6 +2443,40 @@ void printConfigWebPossibleValues(int i, uint16_t temp_value, bool printCurrentS
   }
 }
 
+// Escape config strings for HTML text and quoted attributes.
+void printHTMLEscapedToWebClient(const char *str, uint16_t size) {
+  char c[2] = {0, 0};
+  for (uint16_t i = 0; i < size && str[i]; i++) {
+    switch (str[i]) {
+      case '&':  printToWebClient("&amp;"); break;
+      case '<':  printToWebClient("&lt;"); break;
+      case '>':  printToWebClient("&gt;"); break;
+      case '"':  printToWebClient("&quot;"); break;
+      case '\'': printToWebClient("&#39;"); break;
+      default:   c[0] = str[i]; printToWebClient(c); break;
+    }
+  }
+}
+
+void printJSONEscapedToWebClient(const char *str, uint16_t size) {
+  char c[2] = {0, 0};
+  for (uint16_t i = 0; i < size && str[i]; i++) {
+    unsigned char value = str[i];
+    switch (value) {
+      case '"':  printToWebClient("\\\""); break;
+      case '\\': printToWebClient("\\\\"); break;
+      default:
+        if (value < 0x20) {
+          printFmtToWebClient("\\u%04x", (unsigned int)value);
+        } else {
+          c[0] = str[i];
+          printToWebClient(c);
+        }
+        break;
+    }
+  }
+}
+
 void generateWebConfigPage(bool printOnly) {
   resetDecodedTelegram();
   printlnToWebClient(MENU_TEXT_CFG "<BR>");
@@ -2570,7 +2604,7 @@ void generateWebConfigPage(bool printOnly) {
         printFmtToWebClient("%lu", ((uint32_t *)variable)[0]);
         break;
       case CDT_STRING:
-        printFmtToWebClient("%s", (char *)variable);
+        printHTMLEscapedToWebClient((const char *)variable, cfg.size);
         break;
       case CDT_MAC:
         printMAClistToWebClient((byte *)variable, cfg.size);
@@ -2705,7 +2739,8 @@ void generateJSONwithConfig() {
         printFmtToWebClient("%lu\"", ((uint32_t *)variable)[0]);
         break;
       case CDT_STRING:
-        printFmtToWebClient("%s\"", (char *)variable);
+        printJSONEscapedToWebClient((const char *)variable, cfg.size);
+        printToWebClient("\"");
         break;
       case CDT_MAC:
         printMAClistToWebClient((byte *)variable, cfg.size);
