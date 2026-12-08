@@ -2,6 +2,7 @@
 
 ##Current Master##
 
+- New URL command `/DF` formats the SD card as FAT32 if it cannot be read (e.g. exFAT on cards larger than 32 GB). Readable cards are left untouched. If the card cannot be mounted, `/DG` and the debug output point to `/DF`.
 - added file upload via port 8080 to store files on SD or flash to be used from folder `/bsb-web`
 - added definement "DISABLE_OTA_UPDATE" in `BSB_LAN_config.h` to completely disable OTA updates 
 - added `availability_topic` to MQTT auto-discovery process to allow Home Assistant to track whether the connection to BSB-LAN is online of offline.

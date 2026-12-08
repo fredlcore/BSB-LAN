@@ -52,6 +52,7 @@ Die Parameter zu den URL-Befehlen werden in den Beispielen mit den Platzhaltern 
 |`/D<n>` | Auslesen der letzten `<n>` Kalendertage der Protokolldatei |
 |`/D<a>,<b>` | Auslesen der Daten aus der Protokolldatei zwischen `<a>` und `<b>`. `<a>` und `<b>` müssen im Format JJJJ-MM-TT angegeben werden (z.B. `/D2024-04-01,2024-04-30`) |
 |`/D0` | Zurücksetzen beider Protokolldateien `datalog.txt` und `journal.txt` und Erstellen neuer Header. Sollte vor der ersten Protokollierung ausgeführt werden. |
+|`/DF` | Formatieren der SD-Karte als FAT32, aber nur wenn sie nicht lesbar ist (z.B. exFAT bei Karten über 32 GB oder kein Dateisystem). Alle Daten auf einer solchen Karte gehen verloren; eine lesbare Karte bleibt unverändert. Danach werden beide Protokolldateien mit neuen Headern angelegt. |
 |`/DK<n>` | Löschen von Daten, die älter sind als `<n>` Tage, aus der Protokolldatei |
 |`/LN` | Erzwingen der Protokollierung unabhängig vom aktuellen Intervall und Neustarten des konfigurierten Intervalls zu diesem Zeitpunkt |
 |`/L=<x>,<y>,<z>` | Einstellen des Protokollierungsintervalls auf `<x>` Sekunden und (optional) Zurücksetzen der Protokollierungsparameter auf `<y>`, `<z>` usw. bis zum Neustart |

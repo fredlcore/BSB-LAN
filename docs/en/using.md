@@ -55,6 +55,7 @@ table th:nth-of-type(2) {
 |`/D<n>`    |Dumps the most recent `<n>` calender days of the log file|
 |`/D<a>,<b>`|Dumps data from log file between `<a>` and `<b>`. `<a>` and `<b>` have to be set in the format yyyy-mm-dd (e.g. `/D2024-04-01,2024-04-30`)|
 |`/D0`      |Reset both log files `datalog.txt` and `journal.txt` and create new headers. Should be executed before first logging.|
+|`/DF`      |Format the SD card as FAT32, but only if it cannot be read (e.g. exFAT on cards larger than 32 GB or no file system). All data on such a card is lost; a readable card is left untouched. Afterwards both log files are created with new headers.|
 |`/DK<n>`   |Purges data older than `<n>` days from the log file|
 |`/LN`      |Forces logging irrespective of current interval and restarts the configured interval at this point of time|
 |`/L=<x>,<y>,<z>`|Set logging interval to `<x>` seconds and (optionally) reset logging parameters to `<y>`, `<z>` etc. until reboot|

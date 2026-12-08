@@ -81,6 +81,11 @@
 #undef MENU_TEXT_DTD
 #undef MENU_TEXT_DTF
 #undef MENU_TEXT_DTO
+#undef MENU_TEXT_SDN
+#undef MENU_TEXT_FMT
+#undef MENU_TEXT_SDR
+#undef MENU_TEXT_SDE
+#undef MENU_TEXT_SDL
 #undef MENU_TEXT_RAM
 #undef MENU_TEXT_BUS
 #undef MENU_TEXT_BRW
