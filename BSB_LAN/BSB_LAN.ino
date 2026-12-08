@@ -338,6 +338,9 @@ MDNS mdns(udp);
 
 bool EEPROM_ready = true;
 byte programWriteMode = 0; //0 - read only, 1 - write ordinary programs, 2 - write ordinary + OEM programs
+#if defined(ESP32)
+bool format_sd_card = false; // format the SD card as FAT32 if it has no FAT file system (web setting, default off)
+#endif
 
 ComServer *server;
 ComServer *telnetServer;
@@ -434,6 +437,8 @@ uint64_t minimum_SD_size = 0;
 FS& SDCard = SD;
   #else
     #include "SD_MMC.h"
+    #include "esp_vfs_fat.h"
+    #include "driver/sdmmc_host.h"
 FS& SDCard = SD_MMC;
   #endif
 #else     // !ESP32
@@ -2249,6 +2254,16 @@ bool SaveConfigFromRAMtoEEPROM() {
         case CF_LOG_DEST:
           startLoggingDevice();
           break;
+#if defined(ESP32)
+        case CF_SD_FORMAT:
+          if (format_sd_card && LogDestination == SDCARD) {
+            startLoggingDevice();
+            if ((LoggingMode & CF_LOGMODE_SD_CARD) && !SDCard.exists(datalogFileName)) {
+              createdatalogFileAndWriteHeader();
+            }
+          }
+          break;
+#endif
         case CF_AVERAGESLIST:
           resetAverageCalculation();
           break;
@@ -6511,6 +6526,16 @@ next_parameter:
             webPrintFooter();
           } else if (p[2]=='G') {
             webPrintHeader();
+  #if defined(ESP32)
+            if (LogDestination == SDCARD && totalBytes() == 0) {
+              printToWebClient("<p>" MENU_TEXT_SDN "</p>\r\n");
+              printlnToDebug(MENU_TEXT_SDN);
+            } else
+  #endif
+            if (!SDCard.exists(datalogFileName)) {
+              printToWebClient("<p>" MENU_TEXT_DTO "</p>\r\n");
+              printlnToDebug(MENU_TEXT_DTO);
+            }
             printToWebClient("<A HREF='D'>" MENU_TEXT_DTD "</A><div align=center></div>\r\n");
             printPStr(graph_html, sizeof(graph_html));
             webPrintFooter();
@@ -7735,6 +7760,39 @@ void dateTime(uint16_t* date, uint16_t* time) {
 }
 #endif
 
+#if defined(ESP32) && (defined(FORCE_SD_MMC_ON_NODEMCU) || defined(SOC_SDMMC_HOST_SUPPORTED))
+/** *****************************************************************
+ *  Function: formatSDCard()
+ *  Does:     Formats the SD card as FAT32 if it answers but has no FAT file system (e.g. exFAT on cards larger than
+ *            32 GB, which ESP-IDF cannot mount) and mounts it again. ESP-IDF formats only when mounting fails with
+ *            "no file system": cards with FAT are never touched, a missing or defective card is left alone.
+ *            32 KB clusters keep the FAT small; SD_MMC.begin() with format_if_mount_failed would use 512 byte clusters.
+ * Function value returned:
+ *   true if the card is mounted afterwards
+ * *************************************************************** */
+bool formatSDCard() {
+  SD_MMC.end();
+  sdmmc_host_t host = SDMMC_HOST_DEFAULT();
+  host.flags = SDMMC_HOST_FLAG_1BIT;      // same 1-bit mode as SD_MMC.begin("", true)
+  sdmmc_slot_config_t slot = SDMMC_SLOT_CONFIG_DEFAULT();
+  slot.width = 1;
+  slot.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
+  esp_vfs_fat_sdmmc_mount_config_t mount_config = {};
+  mount_config.format_if_mount_failed = true;
+  mount_config.max_files = 2;
+  mount_config.allocation_unit_size = 32 * 1024;
+  sdmmc_card_t *card = nullptr;
+  esp_err_t result = esp_vfs_fat_sdmmc_mount("/sdformat", &host, &slot, &mount_config, &card);
+  if (result != ESP_OK) {
+    printFmtToDebug("SD card not usable (0x%x): no card inserted or card defective\r\n", result);
+    return false;
+  }
+  esp_vfs_fat_sdcard_unmount("/sdformat", card);
+  printToDebug("SD card has a FAT file system now\r\n");
+  return SD_MMC.begin("", true);
+}
+#endif
+
 void startLoggingDevice() {
   Serial.print("LogDestination: ");
   Serial.println(LogDestination);
@@ -7750,15 +7808,27 @@ void startLoggingDevice() {
   }
   #else
   if (LogDestination == SDCARD) {
+    bool mounted;
     #if (!defined(FORCE_SD_MMC_ON_NODEMCU) && !defined(SOC_SDMMC_HOST_SUPPORTED))   // NodeMCU or board without SD_MMC support
     SPI.begin(SD_SCK, SD_MISO, SD_MOSI);
     SD.end();
-    if(!SD.begin(SD_CS)){
+    mounted = SD.begin(SD_CS);
+    if (!mounted && format_sd_card) {   // the SD library formats only if the card has no valid FAT volume
+      SD.end();
+      mounted = SD.begin(SD_CS, SPI, 4000000, "/sd", 5, true);
+    }
     #else                               // Olimex or Joy-It NodeMCU with SD_MMC
     SD_MMC.end();
-    if(!SD_MMC.begin("", true)){
+    mounted = SD_MMC.begin("", true);
+    if (!mounted && format_sd_card) {
+      mounted = formatSDCard();
+    }
     #endif
+    if (!mounted) {
       printToDebug("SD card failed\r\n");
+      if (!format_sd_card) {
+        printlnToDebug(MENU_TEXT_SDN);
+      }
     } else {
       printToDebug("SD card mounted ok\r\n");
     }
@@ -7940,6 +8010,9 @@ active_cmdtbl_size = sizeof(cmdtbl)/sizeof(cmdtbl[0]);
   registerConfigVariable(CF_MQTT_UNITS, (byte* )&mqtt_unit_set);
   registerConfigVariable(CF_MQTT_REF_AD, (byte* )&MQTTRefAD);
   registerConfigVariable(CF_LOG_DEST, (byte *)&LogDestination);
+#if defined(ESP32)
+  registerConfigVariable(CF_SD_FORMAT, (byte *)&format_sd_card);
+#endif
   registerConfigVariable(CF_LOGMODE, (byte *)&LoggingMode);
   if (default_flag & FL_SW_CTL_RONLY) {
     registerConfigVariable(CF_WRITEMODE, (byte *)&programWriteMode);

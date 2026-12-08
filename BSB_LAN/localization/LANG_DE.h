@@ -189,6 +189,8 @@
 #define CF_MQTT_DEVICE_TEXT "Geräte ID"
 #define CF_MQTT_UNITS_TEXT "Einheiten"
 #define CF_MQTT_REF_AD_TEXT "Auto-Discovery erneuern"
+#define CF_SD_FORMAT_TEXT "SD-Karte ohne FAT-Dateisystem formatieren"
+#define MENU_TEXT_SDN "SD-Karte nicht lesbar: keine Karte, Karte defekt oder kein FAT-Dateisystem (z.B. exFAT bei Karten über 32 GB). Zum Formatieren als FAT32 unter Einstellungen/Logging \"" CF_SD_FORMAT_TEXT "\" einschalten (alle Daten auf der Karte gehen verloren)."
 #define CF_LOG_DEST_TEXT "Speicherziel"
 #define CF_LOGMODE_TEXT "Log-Modus"
 #define CF_CHECKUPDATE_TEXT "Auf Updates überprüfen"

@@ -213,6 +213,8 @@
 #define CF_MQTT_TOPIC_TEXT "Topic prefix"
 #define CF_MQTT_UNITS_TEXT "Units"
 #define CF_MQTT_REF_AD_TEXT "Refresh auto-discovery"
+#define CF_SD_FORMAT_TEXT "Format SD card without FAT file system"
+#define MENU_TEXT_SDN "SD card not readable: no card, card defective or no FAT file system (e.g. exFAT on cards larger than 32 GB). To format it as FAT32, enable \"" CF_SD_FORMAT_TEXT "\" in Settings/Logging (all data on the card will be lost)."
 #define CF_LOGMODE_TEXT "Logging mode"
 #define CF_CHECKUPDATE_TEXT "Check for updates"
 #define CF_SHOW_UNKNOWN_TEXT "Display unknown parameters"

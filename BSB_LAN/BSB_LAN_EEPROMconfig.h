@@ -94,6 +94,8 @@ typedef enum{
   CF_MQTT_UNITS, //Size: 1 byte. Unit of measure for MQTT: 0 - Localized, 1 - Home Assistant, 255 - None
 // Version 16 (automatically update MQTT auto-discovery)
   CF_MQTT_REF_AD, //Size: 1 byte. MQTT refresh AD values: 0 - disabled, 1 - enabled
+// Version 17 (format SD card without FAT file system)
+  CF_SD_FORMAT, //Size: 1 byte. ESP32: format the SD card as FAT32 if it cannot be mounted because it has no FAT file system: 0 - disabled, 1 - enabled
   CF_LAST_OPTION //Virtual option. Must be last in enum. Only for internal usage.
 } cf_params;
 
@@ -212,6 +214,7 @@ const configuration_struct config[]={
   {CF_TRUSTEDIPADDRESS2,2, CCAT_IPV4,     CPI_TEXT,      CDT_IPV4,           OPT_FL_ADVANCED, CF_TRUSTEDIPADDRESS_TXT, sizeof(trusted_ip_addr2)},//immediately apply
 #ifdef ESP32
   {CF_LOG_DEST,        12, CCAT_LOGGING,  CPI_DROPDOWN,  CDT_BYTE,           OPT_FL_BASIC|OPT_FL_ADVANCED, CF_LOG_DEST_TXT, sizeof(LogDestination)}, //need handler
+  {CF_SD_FORMAT,       17, CCAT_LOGGING,  CPI_SWITCH,    CDT_BYTE,           OPT_FL_ADVANCED, CF_SD_FORMAT_TXT, sizeof(format_sd_card)}, //need handler
 #endif
   {CF_LOGMODE,         10, CCAT_LOGGING,  CPI_CHECKBOXES,CDT_BYTE,           OPT_FL_BASIC|OPT_FL_ADVANCED, CF_LOGMODE_TXT, sizeof(LoggingMode)}, //immediately apply
   {CF_LOGCURRINTERVAL,  1, CCAT_LOGGING,  CPI_TEXT,      CDT_UINT32,         OPT_FL_BASIC|OPT_FL_ADVANCED, CF_LOGCURRINTERVAL_TXT, sizeof(log_interval)},//immediately apply
