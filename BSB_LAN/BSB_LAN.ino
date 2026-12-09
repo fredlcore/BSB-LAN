@@ -431,10 +431,10 @@ uint64_t minimum_SD_size = 0;
   #if (!defined(FORCE_SD_MMC_ON_NODEMCU) && !defined(SOC_SDMMC_HOST_SUPPORTED))    // Joy-It NodeMCU with SPI-based SD card reader or board without SD_MMC support
     #include "SD.h"
     #include "SPI.h"
-FS* SDCard = SD;
+FS& SDCard = SD;
   #else
     #include "SD_MMC.h"
-FS* SDCard = SD_MMC;
+FS& SDCard = SD_MMC;
   #endif
 #else     // !ESP32
 int32_t minimum_SD_size = 0;
