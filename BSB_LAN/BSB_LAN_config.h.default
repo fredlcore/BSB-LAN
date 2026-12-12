@@ -127,7 +127,7 @@ byte bus_pins[2] = {0,0}; //First value - RX pin, second value - TX pin. If you 
 /* defines default flag for parameters
  * use "#define DEFAULT_FLAG FL_SW_CTL_RONLY" to control read/write functionality via configuration in web interface.
  * use "#define DEFAULT_FLAG 0" to make (almost) all parameters writeable
- * use #define DEFAULT_FLAG FL_RONLY to run the program always in read-only mode.
+ * use "#define DEFAULT_FLAG FL_RONLY" to run the program always in read-only mode.
 */
 #define DEFAULT_FLAG FL_SW_CTL_RONLY
 
