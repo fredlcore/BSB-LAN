@@ -1374,15 +1374,15 @@ void EEPROM_dump() {
   }
 }
 
-bool programIsreadOnly(uint16_t param_len) {
+bool programIsreadOnly(uint16_t dev_flags) {
   if ((default_flag & FL_SW_CTL_RONLY) == FL_SW_CTL_RONLY) { //software-controlled
     switch (programWriteMode) {
-      case 0: return true; //All read-only.
-      case 1: if ((param_len & FL_OEM) == FL_OEM || ((param_len & FL_RONLY) == FL_RONLY && (default_flag & FL_RONLY) != FL_RONLY)) return true; else return false; //All writable except read-only and OEM
-      case 2: if ((param_len & FL_RONLY) == FL_RONLY) return true; else return false; //All writable except read-only
+      case 1: if ((dev_flags & FL_OEM) == FL_OEM || ((dev_flags & FL_RONLY) == FL_RONLY && (default_flag & FL_RONLY) != FL_RONLY)) return true; else return false; //All writable except read-only and OEM
+      case 2: if ((dev_flags & FL_RONLY) == FL_RONLY) return true; else return false; //All writable except read-only
+      default: return true; //All read-only.
     }
   } else { //defs-controlled.
-    if ((param_len & FL_RONLY) == FL_RONLY) return true;
+    if ((dev_flags & FL_RONLY) == FL_RONLY || (default_flag & FL_RONLY) == FL_RONLY) return true;
   }
   return false;
 }
@@ -4735,8 +4735,7 @@ void loop() {
 
     IPAddress remoteIP = client.remoteIP();
     // Use the overriden operater for a safe comparison, note, that != is not overriden.
-    if ((trusted_ip_addr[0] != 0 && ! (remoteIP == trusted_ip_addr))
-       && (trusted_ip_addr2[0] != 0 && ! (remoteIP == trusted_ip_addr2))) {
+    if ((trusted_ip_addr[0] != 0 || trusted_ip_addr2[0] != 0) && !(remoteIP == trusted_ip_addr) && !(remoteIP == trusted_ip_addr2)) {
           // reject clients from unauthorized IP addresses;
       printFmtToDebug("Rejected access from %d.%d.%d.%d (Trusted 1: %d.%d.%d.%d, Trusted 2: %d.%d.%d.%d.\r\n",
         remoteIP[0], remoteIP[1], remoteIP[2], remoteIP[3],
@@ -5710,7 +5709,7 @@ void loop() {
           break;
         }
         if (p[1]=='Y') {
-          if (p[2]=='R' && debug_mode) {
+          if (p[2]=='R') {
             printHTTPheader(HTTP_OK, MIME_TYPE_TEXT_PLAIN, HTTP_DO_NOT_ADD_CHARSET_TO_HEADER, HTTP_FILE_NOT_GZIPPED, HTTP_NO_DOWNLOAD, HTTP_DO_NOT_CACHE);
             printToWebClient("\r\n");
             char* hex_telegram_str = p + 4; // Move pointer to start of hex string
@@ -5722,56 +5721,61 @@ void loop() {
               char hex_pair[3] = {hex_telegram_str[i], hex_telegram_str[i+1], '\0'};
               incoming_telegram[telegram_len++] = (byte)strtol(hex_pair, NULL, 16);
             }
-            printFmtToDebug("[RELAY] (%lu) Received relay request (%d bytes). Sending to local bus.\r\n", millis(), telegram_len);
-            printTelegram(incoming_telegram, -1);
-            // 2. Send the raw telegram to the local bus and wait for a response
-            bus->_send(incoming_telegram);
-            byte response_msg[33] = {0}; // Initialize to all zeros
-            int response_len = 0;
+            uint8_t type = incoming_telegram[4 + bus->offset] & 0x0F; // Extract the message type from the telegram
+            if ((type != TYPE_SET && type != TYPE_INF) || (debug_mode && ((default_flag & FL_RONLY) != FL_RONLY) && ((default_flag & FL_SW_CTL_RONLY) == FL_SW_CTL_RONLY && programWriteMode))) {
+              printFmtToDebug("[RELAY] (%lu) Received relay request (%d bytes). Sending to local bus.\r\n", millis(), telegram_len);
+              printTelegram(incoming_telegram, -1);
+              // 2. Send the raw telegram to the local bus and wait for a response
+              bus->_send(incoming_telegram);
+              byte response_msg[33] = {0}; // Initialize to all zeros
+              int response_len = 0;
 
-            // 3. Check if the message type expects a response.
-            //    Do not wait for a response for INF telegrams.
-            uint8_t msg_type = incoming_telegram[4 + bus->offset];
-            if ((msg_type & 0x0F) != TYPE_INF) {
-              unsigned long timeout = millis() + 3000;
-              while (millis() < timeout && !bus->GetMessage(response_msg)) {
-                delay(1);
-              }
-              if (response_msg[0] != 0) {
-                response_len = response_msg[bus->getLen_idx()] + bus->getBusType();
-                printTelegram(response_msg, -1);
-                printFmtToDebug("[RELAY] (%lu) Got response above from local bus (%d bytes). Sending back to sender.\r\n", millis(), response_len);
+              // 3. Check if the message type expects a response.
+              //    Do not wait for a response for INF telegrams.
+              uint8_t msg_type = incoming_telegram[4 + bus->offset];
+              if ((msg_type & 0x0F) != TYPE_INF) {
+                unsigned long timeout = millis() + 3000;
+                while (millis() < timeout && !bus->GetMessage(response_msg)) {
+                  delay(1);
+                }
+                if (response_msg[0] != 0) {
+                  response_len = response_msg[bus->getLen_idx()] + bus->getBusType();
+                  printTelegram(response_msg, -1);
+                  printFmtToDebug("[RELAY] (%lu) Got response above from local bus (%d bytes). Sending back to sender.\r\n", millis(), response_len);
+                } else {
+                  printFmtToDebug("[RELAY] (%lu) No response from local bus.\r\n", millis());
+                }
               } else {
-                printFmtToDebug("[RELAY] (%lu) No response from local bus.\r\n", millis());
+                printFmtToDebug("[RELAY] INF message sent. No response expected.\r\n");
+              }
+
+              // 4. Send the raw response telegram back to the sender instance
+              if (response_len > 0) {
+                char hex_response[100] = ""; // Buffer to hold the hex-encoded response
+                bin2hex(hex_response, response_msg, response_len, 0); // Hex-encode the raw response
+                printToWebClient(hex_response); // Send the hex-encoded string
               }
             } else {
-              printFmtToDebug("[RELAY] INF message sent. No response expected.\r\n");
-            }
-
-            // 4. Send the raw response telegram back to the sender instance
-            if (response_len > 0) {
-              char hex_response[100] = ""; // Buffer to hold the hex-encoded response
-              bin2hex(hex_response, response_msg, response_len, 0); // Hex-encode the raw response
-              printToWebClient(hex_response); // Send the hex-encoded string
+              printToWebClient("Activate debug mode and enable write access in configuration in order to use /YR command!<BR>\r\n");
             }
             forcedflushToWebClient();
             break;
           } else {
             webPrintHeader();
-            if (debug_mode) {
-              uint8_t destAddr = bus->getBusDest();
-              uint8_t tempDestAddr = destAddr;
-              uint8_t save_my_dev_fam = my_dev_fam;
-              uint8_t save_my_dev_var = my_dev_var;
-              uint16_t save_my_dev_oc = my_dev_oc;
-              uint32_t save_my_dev_serial = my_dev_serial;
-              uint8_t type = strtol(&p[2],NULL,16);
-              uint32_t c = (uint32_t)strtoul(&p[5],NULL,16);
-              uint8_t param[MAX_PARAM_LEN] = { 0 };
-              uint8_t param_len = 0;
-              uint8_t counter = 13;
-              bool change_dest_success = true;
-              int8_t return_value = 0;
+            uint8_t destAddr = bus->getBusDest();
+            uint8_t tempDestAddr = destAddr;
+            uint8_t save_my_dev_fam = my_dev_fam;
+            uint8_t save_my_dev_var = my_dev_var;
+            uint16_t save_my_dev_oc = my_dev_oc;
+            uint32_t save_my_dev_serial = my_dev_serial;
+            uint8_t type = strtol(&p[2],NULL,16) & 0x0F;
+            uint32_t c = (uint32_t)strtoul(&p[5],NULL,16);
+            uint8_t param[MAX_PARAM_LEN] = { 0 };
+            uint8_t param_len = 0;
+            uint8_t counter = 13;
+            bool change_dest_success = true;
+            int8_t return_value = 0;
+            if ((type != TYPE_SET && type != TYPE_INF) || (debug_mode && ((default_flag & FL_RONLY) != FL_RONLY) && ((default_flag & FL_SW_CTL_RONLY) == FL_SW_CTL_RONLY && programWriteMode))) {
               if (p[counter] == ',') {
                 counter++;
                 while (p[counter] && p[counter+1] && p[counter] != '!') {
@@ -5818,7 +5822,7 @@ void loop() {
                 my_dev_serial = save_my_dev_serial;
               }
             } else {
-              printToWebClient("Activate debug mode in configuration in order to use /Y command!<BR>\r\n");
+              printToWebClient("Activate debug mode and enable write access in configuration in order to use /Y command!<BR>\r\n");
             }
             webPrintFooter();
             break;
@@ -7481,7 +7485,10 @@ next_parameter:
 
   if (debug_mode == 2) {
     if (haveTelnetClient == false) {
-      telnetClient = telnetServer->accept();
+      IPAddress remoteIP = client.remoteIP();
+      if ((trusted_ip_addr[0] != 0 || trusted_ip_addr2[0] != 0) && !(remoteIP == trusted_ip_addr) && !(remoteIP == trusted_ip_addr2)) {
+        telnetClient = telnetServer->accept();
+      }
     }
     if (telnetClient && haveTelnetClient == false) {
 //      telnetClient.flush();     // check if substitute for flush() is available since it is now deprecated. clear() only clears the RX buffer, but we want to flush the TX buffer.
@@ -7499,7 +7506,7 @@ next_parameter:
     mdns.run();
   }
 #endif
-#if defined(ESP32)
+#if defined(ESP32) && !defined(DISABLE_OTA_UPDATE)
  if(enable_ota_update)
   update_server.handleClient();
 #endif
@@ -8534,7 +8541,7 @@ active_cmdtbl_size = sizeof(cmdtbl)/sizeof(cmdtbl[0]);
   }
 
 // Set up web-based over-the-air updates for ESP32
-#if defined(ESP32)
+#if defined(ESP32) && !defined(DISABLE_OTA_UPDATE)
   init_ota_update();
 #endif
 
