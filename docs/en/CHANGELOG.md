@@ -2,6 +2,7 @@
 
 ##Current Master##
 
+- added definement "DISABLE_OTA_UPDATE" in `BSB_LAN_config.h` to completely disable OTA updates 
 - added `availability_topic` to MQTT auto-discovery process to allow Home Assistant to track whether the connection to BSB-LAN is online of offline.
 - added progress bar during download of device-specific parameter list
 - Warning: Some - but not all - parameters with value type VT_SECONDS_WORD5 have been wrongly assigned this type in the device-specific parameter lists up until 16 November 2026. Please compare the value shown in BSB-LAN with the value shown on the heater's display. If there is a mismatch, please change the value type to VT_SECONDS_WORD2. Thanks to DE-cr for the heads up!
