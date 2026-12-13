@@ -53,6 +53,12 @@ Hier finden sich einige Testimonials von BSB-LAN Usern:
 
 ---
 
+<B><I>I want you to know what a difference this has made. Until now my only access to the heat pump was the manufacturer's cloud app, which is extremely limited: no real parameters, no proper control, and very poor feedback. With BSB-LAN I finally see the machine's own data and can integrate it with the rest of my home automation (MQTT, Node-RED, Prometheus, Grafana). On top of that I am running an AI assistant that reads and logs the machine and helps me adjust it, so for the first time I can balance comfort and electricity consumption properly, including sharing the load with the EV charger at night.</B></I>
+
+*Roberto aus Spanien*
+
+---
+
 <B><I>Thank you very much for your amazing work on the BSB-LAN project. It is an impressive and extremely valuable project for the community.</I></B>  
 *Julien aus Frankreich*
 
