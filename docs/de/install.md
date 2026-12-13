@@ -19,7 +19,7 @@ Die Installation von BSB-LAN besteht aus drei Schritten:
 1. Gehe wieder zu ***Tools/Board*** und wähle deinen Mikrocontroller aus:
     1. *ESP32 Dev Module* für den Joy-It ESP32 NodeMCU.
     1. *Olimex ESP32-EVB* für den ESP32-basierten Olimex EVB.
-    1. *OlimeMultiplier-ESP32-POE-ISO* für den ESP32-basierten Olimex POE ISO
+    1. *Olimex ESP32-POE-ISO* für den ESP32-basierten Olimex POE ISO
     1. *Arduino Due (Programming Port)* für den Arduino Due. **Verwende hier nicht den nativen USB-Port!**
 1. Gehe jetzt zu ***Tools*** und wähle den passenden Port aus, an den der Microcontroller angeschlossen ist.
 1. Gehe wieder zu ***Tools*** und wähle die richtige Upload-Geschwindigkeit aus (bis zu 460800 für ESP32, 115200 für Arduino Due).
