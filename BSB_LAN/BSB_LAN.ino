@@ -7485,9 +7485,12 @@ next_parameter:
 
   if (debug_mode == 2) {
     if (haveTelnetClient == false) {
-      IPAddress remoteIP = client.remoteIP();
-      if ((trusted_ip_addr[0] != 0 || trusted_ip_addr2[0] != 0) && !(remoteIP == trusted_ip_addr) && !(remoteIP == trusted_ip_addr2)) {
-        telnetClient = telnetServer->accept();
+      telnetClient = telnetServer->accept();
+      if (telnetClient && (trusted_ip_addr[0] != 0 || trusted_ip_addr2[0] != 0)) {
+        IPAddress telnetIP = telnetClient.remoteIP();
+        if (!(telnetIP == trusted_ip_addr) && !(telnetIP == trusted_ip_addr2)) {
+          telnetClient.stop();
+        }
       }
     }
     if (telnetClient && haveTelnetClient == false) {
