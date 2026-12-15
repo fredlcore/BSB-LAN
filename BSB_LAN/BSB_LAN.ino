@@ -5873,7 +5873,7 @@ void loop() {
             }
           }
           printToWebClient("{\r\n");
-          if (strchr("BCIKLQRSVWY", p[2]) == nullptr) {  // ignoring unknown JSON commands
+          if (p[2] == '\0' || strchr("BCIKLQRSVWY", p[2]) == nullptr) {  // ignoring unknown JSON commands
             printToWebClient("}");
             forcedflushToWebClient();
             break;
