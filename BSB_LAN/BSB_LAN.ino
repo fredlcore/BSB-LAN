@@ -5972,7 +5972,7 @@ void loop() {
             uint8_t json_parameter = 0;
             i = bus->getBusType();
             if (i != BUS_PPS) {
-              if ((default_flag & FL_RONLY) != FL_RONLY || ((default_flag & FL_SW_CTL_RONLY) == FL_SW_CTL_RONLY && programWriteMode)) json_parameter = 1;
+              if ((default_flag & FL_RONLY) != FL_RONLY && ((default_flag & FL_SW_CTL_RONLY) != FL_SW_CTL_RONLY || programWriteMode)) json_parameter = 1;
             } else {
               if (pps_write == 1)  json_parameter = 1;
             }
