@@ -1,0 +1,107 @@
+# BSB-LAN dashboard configuration
+# enabled: 1 = show component, 0 = disable component
+# Parameter references: number or number!destination (e.g. 8326!1)
+# Set a parameter to 0 to hide it. Names and .label entries are freely editable.
+# Add custom1, custom2, etc. for additional parameters.
+# Defaults are examples for Siemens controllers; verify for your controller.
+[system]
+name = My heating system
+language = auto
+refresh = 60
+# Enable writes explicitly after testing the dashboard.
+allowWrites = 1
+outsideTemperature = 8700
+# Composite outside temperature for trend coloring (0 = disabled)
+outsideTemperatureComposite = 8704
+
+[solar]
+enabled = 1
+name = Solar thermal
+status = 8007
+collectorTemperature = 8510
+pumpStatus = 0
+storageTemperature = 0
+dailyYield = 0
+totalYield = 0
+
+[hc1]
+enabled = 1
+name = Heating circuit 1
+# radiator or floor
+type = radiator
+status = 8000
+operatingMode = 700
+comfortSetpoint = 710
+reducedSetpoint = 712
+roomTemperature = 8740
+roomTemperatureSetpoint = 8741
+flowTemperature = 8743
+flowTemperatureSetpoint = 8744
+heatingCurve = 720
+
+[hc2]
+enabled = 1
+name = Heating circuit 2
+type = floor
+status = 8001
+operatingMode = 1000
+comfortSetpoint = 1010
+reducedSetpoint = 1012
+roomTemperature = 8770
+roomTemperatureSetpoint = 8771
+flowTemperature = 8773
+flowTemperatureSetpoint = 8774
+heatingCurve = 1020
+
+[hc3]
+enabled = 1
+name = Heating circuit 3
+type = radiator
+status = 8002
+operatingMode = 1300
+comfortSetpoint = 1310
+reducedSetpoint = 1312
+roomTemperature = 8800
+roomTemperatureSetpoint = 8801
+flowTemperature = 8803
+flowTemperatureSetpoint = 8804
+heatingCurve = 1320
+
+[distribution]
+# Optional common flow/return header. Leave name empty for automatic translation.
+enabled = 1
+name =
+flowTemperature = 8950
+flowTemperatureSetpoint = 8951
+returnTemperature = 8952
+
+[generator]
+enabled = 1
+name = Gas boiler
+# gas, oil, heatpump, pellet, wood, electric, generic
+type = gas
+status = 8005
+temperature = 8310
+temperatureSetpoint = 8311
+returnTemperature = 8314
+burnerModulation = 8326!1
+burnerModulation.label = Burner modulation
+cop = 0
+custom1 = 8337!1
+custom1.label = Burner starts
+
+[dhw]
+enabled = 1
+name = Domestic hot water
+status = 8003
+operatingMode = 1600
+temperature = 8830
+comfortSetpoint = 1610
+reducedSetpoint = 1612
+
+[buffer]
+enabled = 1
+name = Buffer tank
+status = 8010
+temperatureTop = 8980
+temperatureBottom = 8982
