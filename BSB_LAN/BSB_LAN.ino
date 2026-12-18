@@ -1915,6 +1915,86 @@ void init_ota_update() {
       }
       yield();
     });
+
+    static File uploadFile;
+    static String uploadPath;
+    static bool uploadSuccess = false;
+
+    const char *uploadHeaders[] = {"X-BSB-LAN-Upload"};
+    update_server.collectHeaders(uploadHeaders, 1);
+
+    update_server.on("/upload", HTTP_POST, []() {
+      if (!ota_authenticate()) {
+        return update_server.requestAuthentication();
+      }
+
+      update_server.sendHeader("Connection", "close");
+      update_server.send(uploadSuccess ? 200 : 400,
+                         "text/plain",
+                         uploadSuccess ? "Success" : "Failed");
+      uploadSuccess = false;
+
+    }, []() {
+      HTTPUpload& upload = update_server.upload();
+
+      switch (upload.status) {
+        case UPLOAD_FILE_START:
+          uploadSuccess = false;
+          uploadPath = "";
+
+          if (!ota_authenticate() ||
+              update_server.header("X-BSB-LAN-Upload") != "1") {
+            return;
+          }
+
+          if (upload.filename.length() == 0 ||
+              upload.filename.length() > 128 ||
+              upload.filename.startsWith(".") ||
+              upload.filename.indexOf("..") >= 0 ||
+              upload.filename.indexOf('/') >= 0 ||
+              upload.filename.indexOf('\\') >= 0 ||
+              upload.filename.indexOf(':') >= 0) {
+            return;
+          }
+
+          if (!SDCard.exists("/bsb-web") &&
+              !SDCard.mkdir("/bsb-web")) {
+            return;
+          }
+
+          uploadPath = "/bsb-web/" + upload.filename;
+          uploadFile = SDCard.open(uploadPath.c_str(), FILE_WRITE);
+          uploadSuccess = (bool)uploadFile;
+          break;
+
+        case UPLOAD_FILE_WRITE:
+          if (uploadSuccess &&
+              uploadFile.write(upload.buf, upload.currentSize)
+                != upload.currentSize) {
+            uploadSuccess = false;
+          }
+          break;
+
+        case UPLOAD_FILE_END:
+        case UPLOAD_FILE_ABORTED:
+          if (uploadFile) {
+            uploadFile.close();
+          }
+
+          if (upload.status == UPLOAD_FILE_ABORTED) {
+            uploadSuccess = false;
+          }
+
+          if (!uploadSuccess && uploadPath.length()) {
+            SDCard.remove(uploadPath.c_str());
+          }
+
+          uploadPath = "";
+          break;
+      }
+      yield();
+    });
+
     update_server.begin();
     printlnToDebug("Update Server started on port 8080.");
   }
@@ -7203,7 +7283,7 @@ next_parameter:
           query(log_parameters[i].number);
           if (decodedTelegram.prognr < 0) continue;
           if (LoggingMode & CF_LOGMODE_UDP) udp_log.beginPacket(broadcast_ip, UDP_LOG_PORT);
-          outBufLen += sprintf_P(outBuf + outBufLen, "%lu;%s;%g;", millis(), GetDateTime(outBuf + outBufLen + 80), log_parameters[i].number);
+          outBufLen += sprintf_P(outBuf + outBufLen, "%lu;%s;%g!%d;", millis(), GetDateTime(outBuf + outBufLen + 80), log_parameters[i].number, (log_parameters[i].dest_addr > -1?log_parameters[i].dest_addr:dest_address));
 
           if ((log_parameters[i].number >= (float)BSP_AVERAGES && log_parameters[i].number < (float)BSP_AVERAGES + numAverages)) {
             //averages
