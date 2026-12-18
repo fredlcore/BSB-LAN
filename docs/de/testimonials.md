@@ -53,9 +53,13 @@ Hier finden sich einige Testimonials von BSB-LAN Usern:
 
 ---
 
-<B><I>I want you to know what a difference this has made. Until now my only access to the heat pump was the manufacturer's cloud app, which is extremely limited: no real parameters, no proper control, and very poor feedback. With BSB-LAN I finally see the machine's own data and can integrate it with the rest of my home automation (MQTT, Node-RED, Prometheus, Grafana). On top of that I am running an AI assistant that reads and logs the machine and helps me adjust it, so for the first time I can balance comfort and electricity consumption properly, including sharing the load with the EV charger at night.</B></I>
-
+<B><I>I want you to know what a difference this has made. Until now my only access to the heat pump was the manufacturer's cloud app, which is extremely limited: no real parameters, no proper control, and very poor feedback. With BSB-LAN I finally see the machine's own data and can integrate it with the rest of my home automation (MQTT, Node-RED, Prometheus, Grafana). On top of that I am running an AI assistant that reads and logs the machine and helps me adjust it, so for the first time I can balance comfort and electricity consumption properly, including sharing the load with the EV charger at night.</B></I>  
 *Roberto aus Spanien*
+
+---
+
+<B><I>What you have achieved with BSB-LAN is absolutely amazing. Being able to bring a 20-year-old heating control system into a modern Home Assistant environment and access this level of information is simply incredible.</I></B>  
+*Dimitrios aus Griechenland*
 
 ---
 
