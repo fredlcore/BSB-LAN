@@ -2,6 +2,8 @@
 
 A lightweight, responsive overview of your heating system, with live values, parameter controls and historical charts. Runs directly on BSB-LAN without external libraries or internet access.
 
+![BSB-LAN Dashboard](dashboard-screenshot.png)
+
 ## Installation
 
 1. Copy `dashboard.html` and `dashboard.txt` to the `/bsb-web/` directory on your BSB-LAN storage (using the file upload facility, if available).
