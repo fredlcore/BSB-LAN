@@ -4817,6 +4817,10 @@ void loop() {
   client = server->accept();
   if ((client || SerialOutput->available()) && client_flag == false) {
     client_flag = true;
+    // Discard output left over from a previous request that was aborted before its
+    // final forcedflushToWebClient() (e.g. a JSON read request whose client
+    // disconnected). Otherwise it would be sent ahead of this response's status line.
+    bigBuffPos = 0;
 
     IPAddress remoteIP = client.remoteIP();
     // Use the overriden operater for a safe comparison, note, that != is not overriden.
