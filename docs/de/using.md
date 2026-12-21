@@ -10,6 +10,13 @@ Du kannst auf jede Kategorie klicken und erhältst eine Liste der entsprechenden
 
 ---
 
+## Verwendung eines Dashboards
+
+Im GitHub-Repository von BSB-LAN finden sich im Verzeichnis `dashboards` sogenannte Dashboards, mit denen Grundfunktionen von BSB-LAN grafisch dargestellt und Logging-Parameter visualisiert werden können. Die Dashboard-Dateien können auf den Flash- oder SD-Karten-Speicher über die URL `http://bsb-lan.local:8080` hochgeladen werden. Wenn die URL nicht erreichbar ist, muss vorher noch die OTA-Update-Funktion aktiviert werden. Alternativ können die Dateien auch manuell auf die SD-Karte in das Verzeichnis `/bsb-web` kopiert werden. Nach dem Hochladen wäre das Default-Dashboard danach z.B. unter `http://bsb-lan.local/bsb-web/dashboard.html` zu erreichen. Hierüber kann die Heizung dann schon in ihren Grundfunktionen gesteuert werden. Falls das Logging auf SD-Karte oder Flash aktiviert ist, werden die entsprechenden Werte auch grafisch dargestellt. Über Konfigurationsdateien lassen sich die entsprechenden Parameter anpassen. Weitere Hinweise finden sich in der `README.md` des jeweiigen Dashboards.
+<img src="../images/dashboard.png"><img src="../images/dashboard-detail.png">  
+
+---
+
 ## Verwendung der URL-Befehle von BSB-LAN
 
 Die meisten Funktionen von BSB-LAN können mithilfe von URL-Befehlen gesteuert werden. Diese sind nützlich oder sogar notwendig, wenn du BSB-LAN mit einem [Hausautomatisierungssystem](homeautomation.md) verbindest, aber sie bieten auch Zugang zu Funktionen, die nicht direkt über die Web-Oberfläche zugänglich sind.

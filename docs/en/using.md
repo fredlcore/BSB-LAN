@@ -5,6 +5,14 @@
 As a first step – or if you just want to turn your heating system on or off – you can simply open the BSB-LAN web-interface and go to the *Settings* menu. This will display a list of categories from your heating controller.  
 You can click on each category and will get a list of corresponding parameters. If you see a `Set` button, it means the parameter can be changed, and clicking on the button will send the new value to the heater. If there is no `Set` button, the parameter is read-only and there is no way to change the parameter.
 <img src="../images/Web-Interface.png">
+
+---
+
+## **Using a Dashboard**
+
+The `dashboards` directory in the BSB-LAN GitHub repository contains dashboards that provide a graphical representation of basic BSB-LAN functions and visualize logged parameters. The dashboard files can be uploaded to the flash memory or SD card via the URL `http://bsb-lan.local:8080`. If the URL is not accessible, the OTA update function must first be enabled. Alternatively, the files can be copied manually to the `/bsb-web` directory on the SD card. Once uploaded, the default dashboard can be accessed, for example, at `http://bsb-lan.local/bsb-web/dashboard.html`. The basic functions of the heating system can then be controlled directly from the dashboard. If logging to the SD card or flash memory is enabled, the corresponding values are also displayed graphically. The relevant parameters can be customized via configuration files. Further information can be found in the `README.md` file of each dashboard.
+<img src="../images/dashboard.png"><img src="../images/dashboard-detail.png">
+
 ---
 [](){#using}
 ## Using BSB-LAN's URL commands

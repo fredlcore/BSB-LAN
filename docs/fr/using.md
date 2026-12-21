@@ -10,6 +10,13 @@ Tu peux cliquer sur chaque catégorie pour obtenir une liste des paramètres cor
 
 ---
 
+## **Utiliser un tableau de bord**
+
+Le répertoire `dashboards` du dépôt GitHub de BSB-LAN contient des tableaux de bord qui offrent une représentation graphique des fonctions de base de BSB-LAN et permettent de visualiser les paramètres enregistrés. Tu peux téléverser les fichiers du tableau de bord dans la mémoire flash ou sur la carte SD via l'URL `http://bsb-lan.local:8080`. Si cette URL n'est pas accessible, tu dois d'abord activer la fonction de mise à jour OTA. Tu peux également copier manuellement les fichiers dans le répertoire `/bsb-web` de la carte SD. Une fois les fichiers téléversés, tu peux accéder au tableau de bord par défaut, par exemple à l'adresse `http://bsb-lan.local/bsb-web/dashboard.html`. Tu peux alors contrôler les fonctions de base de ton système de chauffage directement depuis le tableau de bord. Si l'enregistrement des données sur la carte SD ou dans la mémoire flash est activé, les valeurs correspondantes sont également affichées sous forme de graphiques. Tu peux personnaliser les paramètres concernés à l'aide de fichiers de configuration. Tu trouveras plus d'informations dans le fichier `README.md` de chaque tableau de bord.
+<img src="../images/dashboard.png"><img src="../images/dashboard-detail.png">
+
+---
+
 ## Utilisation des commandes URL de BSB-LAN
 
 La plupart des fonctionnalités de BSB-LAN peuvent être contrôlées à l'aide de commandes URL. Ces commandes sont utiles, voire nécessaires, lorsque tu connectes BSB-LAN à un [système de domotique](homeautomation.md). Elles permettent aussi d'accéder à des fonctions qui ne sont pas directement accessibles via l'interface web.
