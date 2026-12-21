@@ -2,7 +2,7 @@
 
 A lightweight, responsive overview of your heating system, with live values, parameter controls and historical charts. Runs directly on BSB-LAN without external libraries or internet access.
 
-![BSB-LAN Dashboard](dashboard.png)
+![BSB-LAN Dashboard](dashboard.png)![BSB-LAN Dashboard-Detail](dashboard-detail.png)
 
 ## Installation
 
