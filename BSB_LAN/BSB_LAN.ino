@@ -2521,6 +2521,7 @@ void applyingConfig() {
 void printConfigWebPossibleValues(int i, uint16_t temp_value, bool printCurrentSelectionOnly) {
   uint16_t enumstr_len=active_cmdtbl[i].enumstr_len;
   uint_farptr_t enumstr = active_cmdtbl[i].enumstr;
+  resetDecodedTelegram();  // listEnumValues() reads the type of decodedTelegram, which still holds the last queried parameter
   if(printCurrentSelectionOnly){
     listEnumValues(enumstr, enumstr_len, NULL, NULL, NULL, NULL, NULL, temp_value, PRINT_DESCRIPTION|PRINT_VALUE_FIRST|PRINT_ONLY_VALUE_LINE);
   } else {
@@ -2650,6 +2651,7 @@ void generateWebConfigPage(bool printOnly) {
             if (i > 0) {
               uint16_t enumstr_len=active_cmdtbl[i].enumstr_len;
               uint_farptr_t enumstr = active_cmdtbl[i].enumstr;
+              resetDecodedTelegram();  // see printConfigWebPossibleValues()
               listEnumValues(enumstr, enumstr_len, "<label style='display:flex;flex-direction:row;justify-content:flex-start;align-items:center'><input type='checkbox' style='width:40px;' onclick=\"bvc(this,", ")\">", ")\" checked>", "</label>", NULL, variable[0], PRINT_DESCRIPTION|PRINT_VALUE|PRINT_VALUE_FIRST|PRINT_ENUM_AS_DT_BITS);
             }
             break;}
@@ -2735,6 +2737,7 @@ void printConfigJSONPossibleValues(int i, bool its_a_bits_enum) {
   printToWebClient("    \"possibleValues\": [\r\n");
   uint16_t enumstr_len=active_cmdtbl[i].enumstr_len;
   uint_farptr_t enumstr = active_cmdtbl[i].enumstr;
+  resetDecodedTelegram();  // see printConfigWebPossibleValues()
   listEnumValues(enumstr, enumstr_len, "      { \"enumValue\": \"", "\", \"desc\": \"", NULL, "\" }", ",\r\n", 0,
     its_a_bits_enum?PRINT_VALUE|PRINT_DESCRIPTION|PRINT_VALUE_FIRST|PRINT_ENUM_AS_DT_BITS:
     PRINT_VALUE|PRINT_DESCRIPTION|PRINT_VALUE_FIRST);

@@ -13,6 +13,7 @@
 - Bugfix: datalog.txt now contains destination device ID in !-notation (e.g. 8326!1)
 - Bugfix: BSB-LAN failed to reconnect in case of complete loss of WiFi connectivity, hopefully explaining cases where BSB-LAN is still running but without network access.
 - Bugfixes fpr `/JL` and `/JW`.
+- Bugfix: The possible values of settings in `/C` and `/JL` depended on the last queried parameter. After querying a parameter with a custom enum (e.g. a time program state), the log mode bits were listed as 0.
 - This release has been supported by the following sponsors: waringer, Matt E., ChAoSWK
 
 ##Version 5.1##
