@@ -149,6 +149,7 @@ void createTemporaryAP();
 #endif
 void loop();
 int set(float line, const char *val, bool setcmd);
+void queryCacheClear();
 uint8_t recognizeVirtualFunctionGroup(float nr);
 bool GetDevId();
 void SerialPrintRAW(byte* msg, byte len);
@@ -3593,6 +3594,7 @@ int set(float line      // the ProgNr of the heater parameter
 
   uint8_t t=setcmd?TYPE_SET:TYPE_INF;
 
+  queryCacheClear();
   // Send telegram to the bus
   if (bus->Send(t           // message type
              , c           // command code
@@ -4084,6 +4086,70 @@ void queryVirtualPrognr(float line, int table_line) {
  *   client instance
  *   decodedTelegram   error status, r/o flag
  * *************************************************************** */
+
+/* Several ProgNrs can share one command ID (e.g. a menu number and its
+ * 10000+ counterpart). A request that reads both would ask the bus twice
+ * for the same value. query() therefore reuses an answer that is younger
+ * than QUERY_CACHE_MS. Any write clears the cache. */
+#ifndef QUERY_CACHE_MS
+#define QUERY_CACHE_MS 2000   // 0 disables the cache
+#endif
+#define QUERY_CACHE_SIZE 8
+
+struct query_cache_entry {
+  unsigned long time;
+  uint32_t cmd;
+  uint8_t type;
+  uint8_t bus_type;
+  uint8_t dest;
+  bool valid;
+  byte msg[33];
+};
+query_cache_entry query_cache[QUERY_CACHE_SIZE];
+uint8_t query_cache_next = 0;
+
+void queryCacheClear() {
+  for (uint8_t n = 0; n < QUERY_CACHE_SIZE; n++) query_cache[n].valid = false;
+}
+
+int8_t queryCacheFind(uint8_t type, uint32_t cmd) {
+  for (uint8_t n = 0; n < QUERY_CACHE_SIZE; n++) {
+    query_cache_entry *e = &query_cache[n];
+    if (e->valid && e->cmd == cmd && e->type == type && e->bus_type == bus->getBusType() && e->dest == bus->getBusDest()) return n;
+  }
+  return -1;
+}
+
+bool queryCacheGet(uint8_t type, uint32_t cmd, byte *msg) {
+  if (QUERY_CACHE_MS == 0) return false;
+  int8_t n = queryCacheFind(type, cmd);
+  if (n < 0) return false;
+  query_cache_entry *e = &query_cache[n];
+  if (millis() - e->time >= QUERY_CACHE_MS) {
+    e->valid = false;
+    return false;
+  }
+  memcpy(msg, e->msg, sizeof(e->msg));
+  return true;
+}
+
+void queryCachePut(uint8_t type, uint32_t cmd, const byte *msg) {
+  if (QUERY_CACHE_MS == 0) return;
+  int8_t n = queryCacheFind(type, cmd);
+  if (n < 0) {
+    n = query_cache_next;
+    query_cache_next = (query_cache_next + 1) % QUERY_CACHE_SIZE;
+  }
+  query_cache_entry *e = &query_cache[n];
+  e->time = millis();
+  e->cmd = cmd;
+  e->type = type;
+  e->bus_type = bus->getBusType();
+  e->dest = bus->getBusDest();
+  memcpy(e->msg, msg, sizeof(e->msg));
+  e->valid = true;
+}
+
 void query(float line) {  // line (ProgNr)
   byte msg[33] = { 0 };      // response buffer
   byte tx_msg[33] = { 0 };   // xmit buffer
@@ -4095,16 +4161,16 @@ void query(float line) {  // line (ProgNr)
 #endif
 
   i=findLine(line);
-  uint32_t c = active_cmdtbl[i].cmd;
-  uint8_t query_type = TYPE_QUR;
-  uint32_t dev_flags = active_cmdtbl[i].flags;
+  if (i>=0) {
+    uint32_t c = active_cmdtbl[i].cmd;
+    uint8_t query_type = TYPE_QUR;
+    uint32_t dev_flags = active_cmdtbl[i].flags;
     if (dev_flags & FL_QINF_ONLY) {
       query_type = TYPE_QINF;
     }
     if (dev_flags & FL_NOSWAP_QUR) {
       c=((c & 0xFF000000) >> 8) | ((c & 0x00FF0000) << 8) | (c & 0x0000FFFF); // Bytes 1+2 of CoID will be swapped for QUR command, but need to remain as-is for FL_NOSWAP_QUR parameters, so swap here again.
     }
-  if (i>=0) {
     loadPrognrElementsFromTable(line, i);
     if (decodedTelegram.readwrite == FL_WONLY) { //"write only"
       printFmtToDebug("%g ", line);
@@ -4127,10 +4193,12 @@ void query(float line) {  // line (ProgNr)
     if (c!=CMD_UNKNOWN && (dev_flags & FL_NO_CMD) != FL_NO_CMD) {     // send only valid command codes
       if (bus->getBusType() != BUS_PPS) {  // bus type is not PPS
         retry=QUERY_RETRIES;
+        bool from_cache = queryCacheGet(query_type, c, msg);
         while (retry) {
-          if (bus->Send(query_type, c, msg, tx_msg) == BUS_OK) {
+          if (from_cache || bus->Send(query_type, c, msg, tx_msg) == BUS_OK) {
+            if (!from_cache) queryCachePut(query_type, c, msg);
             // Decode the xmit telegram and send it to the PC serial interface
-            if (verbose) {
+            if (verbose && !from_cache) {
               printTelegram(tx_msg, line);
               LogTelegram(tx_msg);
             }
@@ -4140,7 +4208,7 @@ void query(float line) {  // line (ProgNr)
             printFmtToDebug("#%g: ", line);
             printlnToDebug(build_pvalstr(0));
             SerialOutput->flush();
-            LogTelegram(msg);
+            if (!from_cache) LogTelegram(msg);
             if ((LoggingMode & CF_LOGMODE_MQTT) && !(LoggingMode & CF_LOGMODE_MQTT_ONLY_LOG_PARAMS)) {
               LogToMQTT(line);
             }
@@ -4274,11 +4342,11 @@ bool GetDevId() {
           cat_dev = *(enumstr+c+1);
           c+=2;
           bool found = false;
-          for (uint i=0;i<sizeof(dev_array);i++) {
+          for (uint i=0;i<sizeof(dev_array)/sizeof(dev_array[0]);i++) {
             if (dev_array[i] == 0) break;
             if (dev_array[i] == cat_dev) found = true; 
           }
-          if (found == false) {
+          if (found == false && arr_counter < sizeof(dev_array)/sizeof(dev_array[0])) {
             dev_array[arr_counter] = cat_dev;
             arr_counter++;
             anz_dev++;
@@ -4888,6 +4956,9 @@ void loop() {
         memset(outBuf,0,sizeof(outBuf));
         bool currentLineIsBlank = false;
         bool headersComplete = false;
+        // Encode the credentials once per request, not for every header line.
+        char base64_user_pass[88] = { 0 };
+        if (USER_PASS[0]) Base64.encode(base64_user_pass, USER_PASS, strlen(USER_PASS));
         while (client.connected() && millis() - httpRequestStarted < httpRequestTimeout) {
           if (client.available()) {
             char c = client.read();
@@ -4917,9 +4988,6 @@ void loop() {
                 }
               }
               //Execute only if flag not set because strstr more expensive than bitwise operation
-              char base64_user_pass[88] = { 0 };
-              int user_pass_len = strlen(USER_PASS);
-              Base64.encode(base64_user_pass, USER_PASS, user_pass_len);
               if (!(httpflags & HTTP_AUTH) && USER_PASS[0] && strstr(outBuf + buffershift,"uthorization: Basic")!=0 && strstr(outBuf + buffershift,base64_user_pass)!=0) { // HTML headers seem to be case-insensitive, some clients send "authorization" instead of "Authorization". Here this can be covered by just removing the first letter, but with other HTTP header tests above, this might be more complicated...
                 httpflags |= HTTP_AUTH;
               }
@@ -5878,6 +5946,7 @@ void loop() {
                 change_dest_success = set_temp_destination(tempDestAddr);
               }
               if (change_dest_success == true) {
+                queryCacheClear();
                 return_value = bus->Send(type, c, msg, tx_msg, param, param_len, type==TYPE_INF?false:true);
               }
               if (return_value != BUS_OK) {
@@ -6003,6 +6072,7 @@ void loop() {
               change_dest_success = set_temp_destination(tempDestAddr);
             }
             if (change_dest_success == true) {
+              queryCacheClear();
               return_value = bus->Send(type, c, msg, tx_msg, param, param_len, type==TYPE_INF?false:true);
             }
             if (return_value != BUS_OK) {

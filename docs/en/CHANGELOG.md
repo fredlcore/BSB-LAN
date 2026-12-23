@@ -2,6 +2,11 @@
 
 ##Current Master##
 
+- Parameters that share a command ID (e.g. a menu number and its 10000+ counterpart) are now read from the bus only once: `query()` reuses an answer for up to 2 seconds. Any write clears this cache. Set `QUERY_CACHE_MS` to `0` to turn it off.
+- Bugfix: `query()` read the command table before checking that the parameter exists.
+- Bugfix: `printFmtToWebClient()` could write past the end of the output buffer with long text.
+- Bugfix: device detection could read past the end of its internal list of device families.
+- The HTTP credentials are encoded once per request instead of once per header line.
 - New URL command `/DF` formats the SD card as FAT32 if it cannot be read (e.g. exFAT on cards larger than 32 GB). Readable cards are left untouched. If the card cannot be mounted, `/DG` and the debug output point to `/DF`.
 - added file upload via port 8080 to store files on SD or flash to be used from folder `/bsb-web`
 - added definement "DISABLE_OTA_UPDATE" in `BSB_LAN_config.h` to completely disable OTA updates 
