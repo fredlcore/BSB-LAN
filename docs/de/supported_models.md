@@ -41,7 +41,7 @@ Dies ist eine Liste von Modellen verschiedener Hersteller, die in der Vergangenh
 - Interdomo: Domostar GBK 25H/SH, OBK (HC 232)
 - MAN/MHG: Ecostar 200
 - MHG: EcoSmart ES, EcoStar 500, EcoStar 750, ecoWP Xe, Procon E, Procon GWB, Procon HT
-- Müba: Ultra Clean Eco
+- Müba: Müba 2000 Ultra Clean, Ultra Clean Eco
 - Oilon: CUBE House, GT, SH, SHx
 - Olymp: RegelStar 3000, SHS, WHS
 - Palazzetti: Choro Sistema Calore
