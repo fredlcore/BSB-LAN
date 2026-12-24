@@ -197,7 +197,7 @@ bool mqtt_send_discovery(bool create=true) {
     if (LoggingMode & CF_LOGMODE_MQTT_ONLY_LOG_PARAMS) {
       boolean isLogged = false;
       for (int i=0;i<numLogValues;i++) {
-        if (log_parameters[i].number == line && (log_parameters[i].dest_addr == bus->getBusDest() || (log_parameters[i].dest_addr == -1 && bus->getBusDest() ==  dest_address))) {
+        if (log_parameters[i].number > 0 && log_parameters[i].number == line && (log_parameters[i].dest_addr == bus->getBusDest() || (log_parameters[i].dest_addr == -1 && bus->getBusDest() ==  dest_address))) {
           isLogged = true;
         }
       }
