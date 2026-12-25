@@ -4098,16 +4098,16 @@ void query(float line) {  // line (ProgNr)
 #endif
 
   i=findLine(line);
-  uint32_t c = active_cmdtbl[i].cmd;
-  uint8_t query_type = TYPE_QUR;
-  uint32_t dev_flags = active_cmdtbl[i].flags;
+  if (i>=0) {
+    uint32_t c = active_cmdtbl[i].cmd;
+    uint8_t query_type = TYPE_QUR;
+    uint32_t dev_flags = active_cmdtbl[i].flags;
     if (dev_flags & FL_QINF_ONLY) {
       query_type = TYPE_QINF;
     }
     if (dev_flags & FL_NOSWAP_QUR) {
       c=((c & 0xFF000000) >> 8) | ((c & 0x00FF0000) << 8) | (c & 0x0000FFFF); // Bytes 1+2 of CoID will be swapped for QUR command, but need to remain as-is for FL_NOSWAP_QUR parameters, so swap here again.
     }
-  if (i>=0) {
     loadPrognrElementsFromTable(line, i);
     if (decodedTelegram.readwrite == FL_WONLY) { //"write only"
       printFmtToDebug("%g ", line);
@@ -4277,11 +4277,11 @@ bool GetDevId() {
           cat_dev = *(enumstr+c+1);
           c+=2;
           bool found = false;
-          for (uint i=0;i<sizeof(dev_array);i++) {
+          for (uint i=0;i<sizeof(dev_array)/sizeof(dev_array[0]);i++) {
             if (dev_array[i] == 0) break;
             if (dev_array[i] == cat_dev) found = true; 
           }
-          if (found == false) {
+          if (found == false && arr_counter < sizeof(dev_array)/sizeof(dev_array[0])) {
             dev_array[arr_counter] = cat_dev;
             arr_counter++;
             anz_dev++;
