@@ -63,10 +63,22 @@ int printToWebClient(const char *format) {
 
 int printFmtToWebClient(const char *format, ...) {
   va_list args;
+  va_list args_retry;
   va_start(args, format);
-  int len = vsprintf(bigBuff + bigBuffPos, format, args);
-  bigBuffPos += len;
+  va_copy(args_retry, args);
+  size_t room = sizeof(bigBuff) - bigBuffPos;
+  int len = vsnprintf(bigBuff + bigBuffPos, room, format, args);
+  if (len >= (int)room && bigBuffPos > 0) {
+    // Not enough room left: send what is buffered and format again into the empty buffer.
+    flushToWebClient();
+    room = sizeof(bigBuff);
+    len = vsnprintf(bigBuff, room, format, args_retry);
+  }
+  va_end(args_retry);
   va_end(args);
+  if (len < 0) len = 0;
+  if (len >= (int)room) len = room - 1;  // output was truncated to the buffer size
+  bigBuffPos += len;
   if (bigBuffPos > OUTBUF_USEFUL_LEN) {
     flushToWebClient();
   }
