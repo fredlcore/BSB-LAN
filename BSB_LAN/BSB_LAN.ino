@@ -4891,6 +4891,9 @@ void loop() {
         memset(outBuf,0,sizeof(outBuf));
         bool currentLineIsBlank = false;
         bool headersComplete = false;
+        // Encode the credentials once per request, not for every header line.
+        char base64_user_pass[88] = { 0 };
+        if (USER_PASS[0]) Base64.encode(base64_user_pass, USER_PASS, strlen(USER_PASS));
         while (client.connected() && millis() - httpRequestStarted < httpRequestTimeout) {
           if (client.available()) {
             char c = client.read();
@@ -4920,9 +4923,6 @@ void loop() {
                 }
               }
               //Execute only if flag not set because strstr more expensive than bitwise operation
-              char base64_user_pass[88] = { 0 };
-              int user_pass_len = strlen(USER_PASS);
-              Base64.encode(base64_user_pass, USER_PASS, user_pass_len);
               if (!(httpflags & HTTP_AUTH) && USER_PASS[0] && strstr(outBuf + buffershift,"uthorization: Basic")!=0 && strstr(outBuf + buffershift,base64_user_pass)!=0) { // HTML headers seem to be case-insensitive, some clients send "authorization" instead of "Authorization". Here this can be covered by just removing the first letter, but with other HTTP header tests above, this might be more complicated...
                 httpflags |= HTTP_AUTH;
               }
