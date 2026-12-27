@@ -4098,16 +4098,16 @@ void query(float line) {  // line (ProgNr)
 #endif
 
   i=findLine(line);
-  uint32_t c = active_cmdtbl[i].cmd;
-  uint8_t query_type = TYPE_QUR;
-  uint32_t dev_flags = active_cmdtbl[i].flags;
+  if (i>=0) {
+    uint32_t c = active_cmdtbl[i].cmd;
+    uint8_t query_type = TYPE_QUR;
+    uint32_t dev_flags = active_cmdtbl[i].flags;
     if (dev_flags & FL_QINF_ONLY) {
       query_type = TYPE_QINF;
     }
     if (dev_flags & FL_NOSWAP_QUR) {
       c=((c & 0xFF000000) >> 8) | ((c & 0x00FF0000) << 8) | (c & 0x0000FFFF); // Bytes 1+2 of CoID will be swapped for QUR command, but need to remain as-is for FL_NOSWAP_QUR parameters, so swap here again.
     }
-  if (i>=0) {
     loadPrognrElementsFromTable(line, i);
     if (decodedTelegram.readwrite == FL_WONLY) { //"write only"
       printFmtToDebug("%g ", line);
@@ -4277,11 +4277,11 @@ bool GetDevId() {
           cat_dev = *(enumstr+c+1);
           c+=2;
           bool found = false;
-          for (uint i=0;i<sizeof(dev_array);i++) {
+          for (uint i=0;i<sizeof(dev_array)/sizeof(dev_array[0]);i++) {
             if (dev_array[i] == 0) break;
             if (dev_array[i] == cat_dev) found = true; 
           }
-          if (found == false) {
+          if (found == false && arr_counter < sizeof(dev_array)/sizeof(dev_array[0])) {
             dev_array[arr_counter] = cat_dev;
             arr_counter++;
             anz_dev++;
@@ -4891,6 +4891,9 @@ void loop() {
         memset(outBuf,0,sizeof(outBuf));
         bool currentLineIsBlank = false;
         bool headersComplete = false;
+        // Encode the credentials once per request, not for every header line.
+        char base64_user_pass[88] = { 0 };
+        if (USER_PASS[0]) Base64.encode(base64_user_pass, USER_PASS, strlen(USER_PASS));
         while (client.connected() && millis() - httpRequestStarted < httpRequestTimeout) {
           if (client.available()) {
             char c = client.read();
@@ -4920,9 +4923,6 @@ void loop() {
                 }
               }
               //Execute only if flag not set because strstr more expensive than bitwise operation
-              char base64_user_pass[88] = { 0 };
-              int user_pass_len = strlen(USER_PASS);
-              Base64.encode(base64_user_pass, USER_PASS, user_pass_len);
               if (!(httpflags & HTTP_AUTH) && USER_PASS[0] && strstr(outBuf + buffershift,"uthorization: Basic")!=0 && strstr(outBuf + buffershift,base64_user_pass)!=0) { // HTML headers seem to be case-insensitive, some clients send "authorization" instead of "Authorization". Here this can be covered by just removing the first letter, but with other HTTP header tests above, this might be more complicated...
                 httpflags |= HTTP_AUTH;
               }
