@@ -33,7 +33,7 @@
     pushClient = httpclient;
 #endif
 
-    printFmtToDebug("Parameter %g was changed to %s by device id %d.\r\n", decodedTelegram.prognr, decodedTelegram.value, decodedTelegram.src_addr);
+    printFmtToDebug("Parameter %.7g was changed to %s by device id %d.\r\n", decodedTelegram.prognr, decodedTelegram.value, decodedTelegram.src_addr);
     snprintf(pushMessage, sizeof(pushMessage), "%s: %s", decodedTelegram.prognrdescaddr, decodedTelegram.value);
     // Now check if it is an ENUM parameter and add the option text
     if (decodedTelegram.enumdescaddr != nullptr) {

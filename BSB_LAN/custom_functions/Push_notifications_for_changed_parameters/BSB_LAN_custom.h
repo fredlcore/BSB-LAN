@@ -46,14 +46,14 @@ if (custom_timer > custom_timer_compare+60000) {    // every 60 seconds
         }
       }
       parameter pushParam = pushParameters[i];
-      printFmtToDebug("Checking parameter %g!%d...\r\n", pushParam.number, pushParam.dest_addr);
+      printFmtToDebug("Checking parameter %.7g!%d...\r\n", pushParam.number, pushParam.dest_addr);
       query(pushParam.number);
 
       if (decodedTelegram.error == 0) {
         bool valueChanged = strcmp(decodedTelegram.value, previousErrorValue[i]) != 0;
       
         if (valueChanged) {
-          printFmtToDebug("Push: Parameter %g!%d (%s) changed from '%s' to '%s'\r\n", pushParam.number, pushParam.dest_addr, decodedTelegram.prognrdescaddr, previousErrorValue[i], decodedTelegram.value);
+          printFmtToDebug("Push: Parameter %.7g!%d (%s) changed from '%s' to '%s'\r\n", pushParam.number, pushParam.dest_addr, decodedTelegram.prognrdescaddr, previousErrorValue[i], decodedTelegram.value);
           snprintf(pushMessage, sizeof(pushMessage), "%s: %s", decodedTelegram.prognrdescaddr, decodedTelegram.value);
           // Now check if it is an ENUM parameter and add the option text
           if (decodedTelegram.enumdescaddr != nullptr) {
@@ -65,7 +65,7 @@ if (custom_timer > custom_timer_compare+60000) {    // every 60 seconds
           sendNotification = true; // Mark that we need to send this
         }
       } else {
-        printFmtToDebug("Pushsafer Notify: Failed to query parameter %g!%d. Error: %d\r\n", pushParam.number, pushParam.dest_addr, decodedTelegram.error);
+        printFmtToDebug("Pushsafer Notify: Failed to query parameter %.7g!%d. Error: %d\r\n", pushParam.number, pushParam.dest_addr, decodedTelegram.error);
       }
       if (sendNotification == true && !pushFirstRun) {
         printFmtToDebug("Attempting to connect to %s on port %d...\r\n", pushHost, port);

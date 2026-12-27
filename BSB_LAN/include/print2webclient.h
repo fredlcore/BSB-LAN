@@ -100,5 +100,5 @@ void printToWebClient_prognrdescaddr() {
 
 //Utility Functions
 void printParameterInJSON_ToWebClient(parameter param){
-  printFmtToWebClient("    { \"parameter\": %g, \"destination\": %d }", param.number, param.dest_addr);
+  printFmtToWebClient("    { \"parameter\": %.7g, \"destination\": %d }", param.number, param.dest_addr);
 }

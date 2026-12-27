@@ -1099,7 +1099,7 @@ int findLine(float line)
   int save_i = 0;
   uint32_t c;
   float l;
-  if (verbose == DEVELOPER_DEBUG) printFmtToDebug("line = %.1f\r\n", line);
+  if (verbose == DEVELOPER_DEBUG) printFmtToDebug("line = %.7g\r\n", line);
 
   //Virtual programs. do not forget sync changes with loadPrognrElementsFromTable()
   if (line >= (float)BSP_INTERNAL && line < (float)BSP_END) {
@@ -1162,9 +1162,9 @@ int findLine(float line)
 
   // binary search for the line in cmdtbl
 
-  int line_dd = roundf(line * 10);
+  int line_dd = roundf(line * 100);
   for (uint16_t j=0;j<active_cmdtbl_size - 1;j++) {
-    if (roundf(active_cmdtbl[j].line * 10) == line_dd) {
+    if (roundf(active_cmdtbl[j].line * 100) == line_dd) {
       i = j;
       break;
     }
@@ -1175,13 +1175,13 @@ int findLine(float line)
   int mid = 0;
   while (!(left >= right))
     {
-    if (verbose == DEVELOPER_DEBUG) printFmtToDebug("get_cmdtbl_line: left = %f, line = %f\r\n", cmdtbl[left].line, line);
-    if (roundf(cmdtbl[left].line * 10) == line_dd){ i = left; break; }
+    if (verbose == DEVELOPER_DEBUG) printFmtToDebug("get_cmdtbl_line: left = %.7g, line = %.7g\r\n", cmdtbl[left].line, line);
+    if (roundf(cmdtbl[left].line * 100) == line_dd){ i = left; break; }
     mid = left + (right - left) / 2;
-    int temp_dd = roundf(cmdtbl[mid].line * 10);
+    int temp_dd = roundf(cmdtbl[mid].line * 100);
     if (verbose == DEVELOPER_DEBUG) {
       printFmtToDebug("get_cmdtbl_line integer: temp = %d, line = %d\r\n", temp_dd, line_dd);
-      printFmtToDebug("get_cmdtbl_line: left = %.1f, mid = %.1f\r\n", cmdtbl[left].line, cmdtbl[mid].line);
+      printFmtToDebug("get_cmdtbl_line: left = %.7g, mid = %.7g\r\n", cmdtbl[left].line, cmdtbl[mid].line);
     }
     if (temp_dd == line_dd) {
       if (mid == left + 1) {
@@ -1201,12 +1201,12 @@ int findLine(float line)
   if (i == -1) return i;
 
   l = active_cmdtbl[i].line;
-  while (l == line) {
+  while (roundf(l * 100) == line_dd) {
     c = active_cmdtbl[i].cmd;
     uint8_t dev_fam = active_cmdtbl[i].dev_fam;
     uint8_t dev_var = active_cmdtbl[i].dev_var;
     uint32_t dev_flags = active_cmdtbl[i].flags;
-    if (verbose == DEVELOPER_DEBUG) printFmtToDebug("l = %.1f, dev_fam = %d,  dev_var = %d, dev_flags = %d\r\n", l, dev_fam, dev_var, dev_flags);
+    if (verbose == DEVELOPER_DEBUG) printFmtToDebug("l = %.7g, dev_fam = %d,  dev_var = %d, dev_flags = %d\r\n", l, dev_fam, dev_var, dev_flags);
 
     if ((dev_fam == my_dev_fam || dev_fam == DEV_FAM(DEV_ALL)) && (dev_var == my_dev_var || dev_var == DEV_VAR(DEV_ALL))) {
       if (dev_fam == my_dev_fam && dev_var == my_dev_var) {
@@ -1259,7 +1259,7 @@ float get_next_prognr(float currentProgNr){
 
   float prognr = active_cmdtbl[startFromTableLine].line;
   float nextprognr = -1;
-  if (verbose == DEVELOPER_DEBUG) printFmtToDebug("prognr: %.1f, startindex: %d\r\n", prognr, startFromTableLine);
+  if (verbose == DEVELOPER_DEBUG) printFmtToDebug("prognr: %.7g, startindex: %d\r\n", prognr, startFromTableLine);
   do{
     startFromTableLine++;
     if(active_cmdtbl_size <= startFromTableLine) {
@@ -1292,7 +1292,7 @@ float get_next_prognr(float currentProgNr){
       }
     }
   }
-  if (verbose == DEVELOPER_DEBUG) printFmtToDebug("nextprognr: %.1f\r\n", nextprognr);
+  if (verbose == DEVELOPER_DEBUG) printFmtToDebug("nextprognr: %.7g\r\n", nextprognr);
   return nextprognr;
 }
 
@@ -2014,7 +2014,7 @@ char *lookup_descr(float line) {
     if (active_cmdtbl == cmdtbl) {
       strcpy(outBuf, active_cmdtbl[i].desc);
     } else {
-      sprintf(outBuf, "%g", line);
+      sprintf(outBuf, "%.7g", line);
     }
   }
   return outBuf;
@@ -2442,7 +2442,7 @@ void printProglistToWebClient(parameter *variable, uint16_t size) {
     if (variable[j].number) {
       if (!isFirst) printToWebClient(",");
       isFirst = false;
-      printFmtToWebClient("%g", variable[j].number);
+      printFmtToWebClient("%.7g", variable[j].number);
       if (variable[j].dest_addr > 0) {
         printFmtToWebClient("!%d", variable[j].dest_addr);
       }
@@ -2610,7 +2610,7 @@ void generateWebConfigPage(bool printOnly) {
             printToWebClient("pattern='((^|\\.)(25[0-5]|2[0-4]\\d|[01]?\\d{1,2})){4}'");
             break;
           case CDT_PROGNRLIST:
-            printToWebClient("pattern='((^|,)\\d{1,5}(\\.\\d)?((!|!-)\\d{1,3})?)+'");
+            printToWebClient("pattern='((^|,)\\d{1,5}(\\.\\d{1,2})?((!|!-)\\d{1,3})?)+'");
             break;
           }
         printToWebClient(" value='");
@@ -2946,7 +2946,7 @@ void LogTelegram(byte* msg) {
         // Entry in command table is a documented command code
         line=active_cmdtbl[i].line;
         cmd_type=active_cmdtbl[i].type;
-        outBufLen += sprintf_P(outBuf + outBufLen, "%g", line);
+        outBufLen += sprintf_P(outBuf + outBufLen, "%.7g", line);
       }
 
       uint8_t msg_len = 0;
@@ -3590,7 +3590,7 @@ int set(float line      // the ProgNr of the heater parameter
   }
 
   // Send a message to PC hardware serial port
-  printFmtToDebug("setting line: %g val: ", line);
+  printFmtToDebug("setting line: %.7g val: ", line);
   SerialPrintRAW(param,param_len);
   writelnToDebug();
 
@@ -3712,7 +3712,7 @@ char *build_pvalstr(bool extended) {
   int len = 0;
   outBuf[len] = 0;
   if (extended && decodedTelegram.error != 257 && decodedTelegram.prognr >= 0) {
-    len+=sprintf_P(outBuf, "%g ", decodedTelegram.prognr);
+    len+=sprintf_P(outBuf, "%.7g ", decodedTelegram.prognr);
 
     len+=strlen(strcpy(outBuf + len, decodedTelegram.catdescaddr));
     len+=strlen(strcpy(outBuf + len, " - "));
@@ -3813,7 +3813,7 @@ void query_printHTML() {
       if (decodedTelegram.data_type == DT_BITS) {
         printToWebClient("multiple ");
       }
-      printFmtToWebClient("id='value%g-%d'>\r\n", decodedTelegram.prognr, bus->getBusDest());
+      printFmtToWebClient("id='value%.7g-%d'>\r\n", decodedTelegram.prognr, bus->getBusDest());
       uint16_t value = 0;
       if (decodedTelegram.data_type == DT_BITS) {
         for (int i = 0; i < 8; i++) {
@@ -3833,7 +3833,7 @@ void query_printHTML() {
         if (decodedTelegram.type == VT_BIT) {
           printToWebClient("bit");
         }
-        printFmtToWebClient("(%g,%d)\">", decodedTelegram.prognr, bus->getBusDest());
+        printFmtToWebClient("(%.7g,%d)\">", decodedTelegram.prognr, bus->getBusDest());
       }
     } else {
       // If replacement for '---' is in place and value is disabled, then return to '---' for input field to make sure 'Set' will send '---' instead of user defined value:
@@ -3841,10 +3841,10 @@ void query_printHTML() {
         undefinedValueToBuffer(decodedTelegram.value);
       }
 
-      printFmtToWebClient("<input type=text id='value%g-%d' VALUE='%s'>", decodedTelegram.prognr, bus->getBusDest(), decodedTelegram.value);
+      printFmtToWebClient("<input type=text id='value%.7g-%d' VALUE='%s'>", decodedTelegram.prognr, bus->getBusDest(), decodedTelegram.value);
       printToWebClient(fieldDelimiter);
       if (decodedTelegram.readwrite != FL_RONLY) { //not "read only"
-        printFmtToWebClient("<input type=button value='Set' onclick=\"set(%g,%d)\">", decodedTelegram.prognr, bus->getBusDest());
+        printFmtToWebClient("<input type=button value='Set' onclick=\"set(%.7g,%d)\">", decodedTelegram.prognr, bus->getBusDest());
       }
     }
   }
@@ -3882,7 +3882,7 @@ void tcaselect(uint8_t i) {
  * *************************************************************** */
 void queryVirtualPrognr(float line, int table_line) {
   loadCategoryDescAddr(); //Get current value from decodedTelegram.cat and load description address to decodedTelegram.catdescaddr
-  printFmtToDebug("\r\nVirtual parameter %g queried. Table line %d\r\n", line, table_line);
+  printFmtToDebug("\r\nVirtual parameter %.7g queried. Table line %d\r\n", line, table_line);
   decodedTelegram.msg_type = TYPE_ANS;
   decodedTelegram.prognr = line;
   switch (recognizeVirtualFunctionGroup(line)) {
@@ -4110,7 +4110,7 @@ void query(float line) {  // line (ProgNr)
     }
     loadPrognrElementsFromTable(line, i);
     if (decodedTelegram.readwrite == FL_WONLY) { //"write only"
-      printFmtToDebug("%g ", line);
+      printFmtToDebug("%.7g ", line);
       loadCategoryDescAddr();
       printToDebug(" - ");
       printToDebug(decodedTelegram.prognrdescaddr);
@@ -4140,7 +4140,7 @@ void query(float line) {  // line (ProgNr)
 
             // Decode the rcv telegram and send it to the PC serial interface
             printTelegram(msg, line);
-            printFmtToDebug("#%g: ", line);
+            printFmtToDebug("#%.7g: ", line);
             printlnToDebug(build_pvalstr(0));
             SerialOutput->flush();
             LogTelegram(msg);
@@ -4157,7 +4157,7 @@ void query(float line) {  // line (ProgNr)
           if (bus->getBusType() == BUS_LPB && msg[8] == TYPE_ERR) {    // only for BSB because some LPB systems do not really send proper error messages
             printFmtToDebug("error %d\r\n", msg[9]); //%d
           } else {
-            printFmtToDebug("%g\r\n", line);
+            printFmtToDebug("%.7g\r\n", line);
           }
           decodedTelegram.error = 261;
         }
@@ -4197,7 +4197,7 @@ void query(float line) {  // line (ProgNr)
 */
         printTelegram(msg, line);
 
-        printFmtToDebug("#%g: ", line);
+        printFmtToDebug("#%.7g: ", line);
         printlnToDebug(build_pvalstr(0));
         if ((LoggingMode & CF_LOGMODE_MQTT) && !(LoggingMode & CF_LOGMODE_MQTT_ONLY_LOG_PARAMS)) {
           LogToMQTT(line);
@@ -4206,11 +4206,11 @@ void query(float line) {  // line (ProgNr)
       }
     } else {
       //printlnToDebug("unknown command");
-      //if (line_start==line_end) outBufLen+=sprintf(outBuf+outBufLen,"%.1f unknown command",line);
+      //if (line_start==line_end) outBufLen+=sprintf(outBuf+outBufLen,"%.7g unknown command",line);
     } // endelse, valid / invalid command codes
   } else {
     //printlnToDebug("line not found");
-    //if (line_start==line_end) outBufLen+=sprintf(outBuf+outBufLen,"%.1f line not found",line);
+    //if (line_start==line_end) outBufLen+=sprintf(outBuf+outBufLen,"%.7g line not found",line);
   } // endelse, line (ProgNr) found / not found
 } // --- query() ---
 
@@ -4254,7 +4254,7 @@ void query(float line_start  // begin at this line (ProgNr)
       }
     }
     line = get_next_prognr(line);
-  } while(line >= line_start && (line * 10 < line_end*10+1)); // endfor, for each valid line (ProgNr) command within selected range
+  } while(line >= line_start && (roundf(line * 100) <= roundf(line_end * 100))); // endfor, for each valid line (ProgNr) command within selected range
 }
 
 bool GetDevId() {
@@ -5253,7 +5253,7 @@ void loop() {
             } else {
               p++;                   // position pointer past the '=' sign
 
-              printFmtToDebug("set ProgNr %g = %s", line, p);
+              printFmtToDebug("set ProgNr %.7g = %s", line, p);
               writelnToDebug();
               // Now send it out to the bus
               int setresult = 0;
@@ -5319,7 +5319,7 @@ void loop() {
                 cat_min = ENUM_CAT_NR[cat*2];
                 cat_max = ENUM_CAT_NR[cat*2+1];
                 printToWebClient(decodedTelegram.enumdescaddr); //copy Category name to buffer
-                printFmtToWebClient("</a></td><td>%g - %g</td></tr>\r\n", cat_min, cat_max);
+                printFmtToWebClient("</a></td><td>%.7g - %.7g</td></tr>\r\n", cat_min, cat_max);
               }
             }
           }
@@ -5338,7 +5338,7 @@ void loop() {
         // list enum values
         if (p[1]=='E') {
           webPrintHeader();
-          uint16_t line = atof(&p[2]);
+          float line = atof(&p[2]);
           int i=findLine(line);
           if (i>=0) {
             loadPrognrElementsFromTable(line, i);
@@ -5484,7 +5484,7 @@ void loop() {
             flushToWebClient();
 
             for (uint16_t i=0; i<sizeof(params4q)/sizeof(params4q[0]); i++) {
-              printFmtToWebClient("%.1f;", params4q[i]);
+              printFmtToWebClient("%.7g;", params4q[i]);
             }
             printToWebClient("\r\n");
             for (uint16_t i=0; i<sizeof(params4q)/sizeof(float); i++) {
@@ -5533,7 +5533,7 @@ void loop() {
                         my_dev_fam = orig_dev_fam;
                         my_dev_var = orig_dev_var;
                         if (decodedTelegram.msg_type == TYPE_ERR) { //pvalstr[0]<1 - unknown command
-                          printFmtToWebClient("\r\n%g - ", l);
+                          printFmtToWebClient("\r\n%.7g - ", l);
                           printToWebClient(decodedTelegram.catdescaddr);
                           printToWebClient(" - ");
                           printToWebClient_prognrdescaddr();
@@ -6191,7 +6191,7 @@ void loop() {
                     query(j);
                     if (decodedTelegram.error == 0) {//Do not save parameters with errors
                       if (notfirst) {printToWebClient(",\r\n");} else {notfirst = true;}
-                      printFmtToWebClient("  \"%g - %s - %s\":{\"parameter\":\"%g\", \"value\":\"%s\", \"type\":\"%d\", \"destination\":%d}", j, decodedTelegram.catdescaddr, decodedTelegram.prognrdescaddr, j, decodedTelegram.value, 1, tempDestAddr);
+                      printFmtToWebClient("  \"%.7g - %s - %s\":{\"parameter\":\"%.7g\", \"value\":\"%s\", \"type\":\"%d\", \"destination\":%d}", j, decodedTelegram.catdescaddr, decodedTelegram.prognrdescaddr, j, decodedTelegram.value, 1, tempDestAddr);
                     }
                   }
 next_parameter:
@@ -6313,7 +6313,7 @@ next_parameter:
                       if (endptr == jptr || *endptr != '\0') {
                         json_parameter = -1; // Invalid float value
                       } else {
-                        json_parameter = ((float)roundf(parsed_value * 10)) / 10;
+                        json_parameter = roundf(parsed_value * 100) / 100;
                       }
                       p_flag = false;
                     }
@@ -6395,7 +6395,7 @@ next_parameter:
                     }
 */
                     printToWebClient(decodedTelegram.enumdescaddr); //copy Category name to buffer
-                    printFmtToWebClient("\", \"min\": %g, \"max\": %g, \"dev_fam\": %d, \"dev_var\": %d, \"dev_id\": %d, \"dev_name\": \"%s\" }", cat_min, cat_max, cat_dev_fam, cat_dev_var, cat_dev_id, cat_dev_name);
+                    printFmtToWebClient("\", \"min\": %.7g, \"max\": %.7g, \"dev_fam\": %d, \"dev_var\": %d, \"dev_id\": %d, \"dev_name\": \"%s\" }", cat_min, cat_max, cat_dev_fam, cat_dev_var, cat_dev_id, cat_dev_name);
                   }
                 }
                 json_token = nullptr;
@@ -6462,7 +6462,7 @@ next_parameter:
                   loadPrognrElementsFromTable(json_parameter, i_line);
                   decodedTelegram.prognr = json_parameter;
                 }
-                printFmtToWebClient("  \"%g\": {\r\n    \"name\": \"", json_parameter);
+                printFmtToWebClient("  \"%.7g\": {\r\n    \"name\": \"", json_parameter);
                 printToWebClient_prognrdescaddr();
                 printToWebClient("\",\r\n    \"dataType_name\": \"");
                 printToWebClient(decodedTelegram.progtypedescaddr);
@@ -6512,25 +6512,25 @@ next_parameter:
                 if ((LoggingMode & CF_LOGMODE_MQTT) && !(LoggingMode & CF_LOGMODE_MQTT_ONLY_LOG_PARAMS)) {   // If not only log parameters are sent to MQTT broker, we need to send it here due to lack of a query() call.
                   LogToMQTT(json_parameter);
                 }
-                printFmtToWebClient("  \"%g\": {\r\n    \"status\": %d,\r\n    \"destination\": %d\r\n  }", json_parameter, status, tempDestAddr);
+                printFmtToWebClient("  \"%.7g\": {\r\n    \"status\": %d,\r\n    \"destination\": %d\r\n  }", json_parameter, status, tempDestAddr);
 
-                printFmtToDebug("Setting parameter %g to \"%s\" with type %d to destination %d\r\n", json_parameter, json_value_string, json_type, tempDestAddr);
+                printFmtToDebug("Setting parameter %.7g to \"%s\" with type %d to destination %d\r\n", json_parameter, json_value_string, json_type, tempDestAddr);
               }
 
               if (p[2]=='R') {
                 if (!been_here) been_here = true; else printToWebClient(",\r\n");
                 queryDefaultValue(json_parameter, msg, tx_msg);
-                printFmtToWebClient("  \"%g\": {\r\n    \"error\": %d,\r\n    \"value\": \"%s\",\r\n    \"destination\": %d\r\n  }", json_parameter, decodedTelegram.error, decodedTelegram.value, tempDestAddr);
+                printFmtToWebClient("  \"%.7g\": {\r\n    \"error\": %d,\r\n    \"value\": \"%s\",\r\n    \"destination\": %d\r\n  }", json_parameter, decodedTelegram.error, decodedTelegram.value, tempDestAddr);
 
-                printFmtToDebug("Default value of parameter %g for destination %d is \"%s\"\r\n", json_parameter, tempDestAddr, decodedTelegram.value);
+                printFmtToDebug("Default value of parameter %.7g for destination %d is \"%s\"\r\n", json_parameter, tempDestAddr, decodedTelegram.value);
               }
 
               if (p[2]=='W') {
                 if (!been_here) been_here = true; else printToWebClient(",\r\n");
                 int status = takeNewConfigValueFromUI_andWriteToRAM(json_parameter, outBuf);
-                printFmtToWebClient("  \"%g\": {\r\n    \"status\": %d\r\n  }", json_parameter, status);
+                printFmtToWebClient("  \"%.7g\": {\r\n    \"status\": %d\r\n  }", json_parameter, status);
 
-                printFmtToDebug("Setting parameter %g to \"%s\"\r\n", json_parameter, outBuf);
+                printFmtToDebug("Setting parameter %.7g to \"%s\"\r\n", json_parameter, outBuf);
               }
 
               if (json_token != nullptr && ((p[2] != 'K' && !isdigit(p[4])) || p[2] == 'Q' || p[2] == 'C' || p[2] == 'R')) {
@@ -6908,7 +6908,7 @@ next_parameter:
                 log_parameters[token_counter] = parsingStringToParameter(log_token);
 
                 if (token_counter < numLogValues) {
-                  printFmtToWebClient("%g", log_parameters[token_counter].number);
+                  printFmtToWebClient("%.7g", log_parameters[token_counter].number);
                   if (log_parameters[token_counter].dest_addr > -1) {
                     printFmtToWebClient("!%d", log_parameters[token_counter].dest_addr);
                   }
@@ -7045,7 +7045,7 @@ next_parameter:
                   avg_parameters[token_counter] = parsingStringToParameter(avg_token);
 
                   if (token_counter < numAverages*2) {
-                    printFmtToWebClient("%g", avg_parameters[token_counter].number);
+                    printFmtToWebClient("%.7g", avg_parameters[token_counter].number);
                     if (avg_parameters[token_counter].dest_addr > -1) {
                       printFmtToWebClient("!%d", avg_parameters[token_counter].dest_addr);
                     }
@@ -7329,7 +7329,7 @@ next_parameter:
           query(log_parameters[i].number);
           if (decodedTelegram.prognr < 0) continue;
           if (LoggingMode & CF_LOGMODE_UDP) udp_log.beginPacket(broadcast_ip, UDP_LOG_PORT);
-          outBufLen += sprintf_P(outBuf + outBufLen, "%lu;%s;%g!%d;", millis(), GetDateTime(outBuf + outBufLen + 80), log_parameters[i].number, (log_parameters[i].dest_addr > -1?log_parameters[i].dest_addr:dest_address));
+          outBufLen += sprintf_P(outBuf + outBufLen, "%lu;%s;%.7g!%d;", millis(), GetDateTime(outBuf + outBufLen + 80), log_parameters[i].number, (log_parameters[i].dest_addr > -1?log_parameters[i].dest_addr:dest_address));
 
           if ((log_parameters[i].number >= (float)BSP_AVERAGES && log_parameters[i].number < (float)BSP_AVERAGES + numAverages)) {
             //averages

@@ -54,7 +54,7 @@ void mqtt_sendtoBroker(parameter param) {
   StringBuffer sb_topic;
   initStringBuffer(&sb_payload, MQTTPayload, sizeof(MQTTPayload));
   initStringBuffer(&sb_topic, MQTTTopic, sizeof(MQTTTopic));
-  appendStringBuffer(&sb_topic, "%s/%d/%d/%g/status", MQTTTopicPrefix, (param.dest_addr==-1?bus->getBusDest():param.dest_addr), decodedTelegram.cat, param.number);
+  appendStringBuffer(&sb_topic, "%s/%d/%d/%.7g/status", MQTTTopicPrefix, (param.dest_addr==-1?bus->getBusDest():param.dest_addr), decodedTelegram.cat, param.number);
   if (decodedTelegram.error != 0) {
     strcpy(decodedTelegram.value, replaceDisabled);
   }
@@ -85,7 +85,7 @@ void mqtt_sendtoBroker(parameter param) {
     // =============================================
     case 2:
       // Build the json structure
-      appendStringBuffer(&sb_payload, "{\"%s\":{\"status\":{\"%g!%d\":\"", mqtt_get_client_id(), param.number, (param.dest_addr==-1?bus->getBusDest():param.dest_addr));
+      appendStringBuffer(&sb_payload, "{\"%s\":{\"status\":{\"%.7g!%d\":\"", mqtt_get_client_id(), param.number, (param.dest_addr==-1?bus->getBusDest():param.dest_addr));
       // Send clear text option for VT_ENUM-type parameters, otherwise value only
       if (decodedTelegram.type == VT_ENUM || decodedTelegram.type == VT_BINARY_ENUM || decodedTelegram.type == VT_ONOFF || decodedTelegram.type == VT_YESNO || decodedTelegram.type == VT_BIT || decodedTelegram.type == VT_ERRORCODE || decodedTelegram.type == VT_DATETIME || decodedTelegram.type == VT_DAYMONTH || decodedTelegram.type == VT_TIME || decodedTelegram.type == VT_WEEKDAY) {
         appendStringBuffer(&sb_payload, build_pvalstr(0));
@@ -110,7 +110,7 @@ void mqtt_sendtoBroker(parameter param) {
     // =============================================
     case 3:
       // Build the json heading
-      appendStringBuffer(&sb_payload, "{\"%s\":{\"device\":%d,\"parameter\":%g,\"name\":\"%s\",\"value\":\"%s\",\"desc\":\"", (MQTTDeviceID[0]?MQTTDeviceID:"BSB-LAN"), (param.dest_addr==-1?bus->getBusDest():param.dest_addr), param.number, decodedTelegram.prognrdescaddr, decodedTelegram.value);
+      appendStringBuffer(&sb_payload, "{\"%s\":{\"device\":%d,\"parameter\":%.7g,\"name\":\"%s\",\"value\":\"%s\",\"desc\":\"", (MQTTDeviceID[0]?MQTTDeviceID:"BSB-LAN"), (param.dest_addr==-1?bus->getBusDest():param.dest_addr), param.number, decodedTelegram.prognrdescaddr, decodedTelegram.value);
       if (decodedTelegram.data_type == DT_ENUM && decodedTelegram.enumdescaddr) {
         appendStringBuffer(&sb_payload, decodedTelegram.enumdescaddr);
       }
@@ -124,7 +124,7 @@ void mqtt_sendtoBroker(parameter param) {
 /*
   // debugging..
   if (mqtt_mode != 3 && decodedTelegram.error != 0) {
-    printFmtToDebug("MQTT Publish skipped for param %g due to query error %d\r\n", param.number, decodedTelegram.prognrdescaddr, decodedTelegram.value, decodedTelegram.unit_mqtt, decodedTelegram.error);
+    printFmtToDebug("MQTT Publish skipped for param %.7g due to query error %d\r\n", param.number, decodedTelegram.prognrdescaddr, decodedTelegram.value, decodedTelegram.unit_mqtt, decodedTelegram.error);
     return;
   }
 */
@@ -213,7 +213,7 @@ bool mqtt_send_discovery(bool create=true) {
         loadPrognrElementsFromTable(line, i);
         loadCategoryDescAddr();
         appendStringBuffer(&sb_topic, "homeassistant/");
-        appendStringBuffer(&sb_payload, "{\"~\":\"%s/%d/%d/%g\",\"unique_id\":\"%g-%d-%d-%d\",\"state_topic\":\"~/status\",", MQTTTopicPrefix, bus->getBusDest(), decodedTelegram.cat, line, line, active_cmdtbl[i].dev_fam, active_cmdtbl[i].dev_var, my_dev_serial);
+        appendStringBuffer(&sb_payload, "{\"~\":\"%s/%d/%d/%.7g\",\"unique_id\":\"%.7g-%d-%d-%d\",\"state_topic\":\"~/status\",", MQTTTopicPrefix, bus->getBusDest(), decodedTelegram.cat, line, line, active_cmdtbl[i].dev_fam, active_cmdtbl[i].dev_var, my_dev_serial);
         appendStringBuffer(&sb_payload, "\"availability_topic\":\"%s/status\",", MQTTTopicPrefix);
         if (decodedTelegram.isswitch) {
           appendStringBuffer(&sb_payload, "\"icon\":\"mdi:toggle-switch\",");
@@ -315,12 +315,12 @@ bool mqtt_send_discovery(bool create=true) {
             sensor_type = MQTT_TEXT;
           }
         }
-        appendStringBuffer(&sb_payload, "\"name\":\"%02d-%02d %s - %g - %s", bus->getBusDest(), decodedTelegram.cat, decodedTelegram.catdescaddr, line, decodedTelegram.prognrdescaddr);
+        appendStringBuffer(&sb_payload, "\"name\":\"%02d-%02d %s - %.7g - %s", bus->getBusDest(), decodedTelegram.cat, decodedTelegram.catdescaddr, line, decodedTelegram.prognrdescaddr);
         if (sensor_type == MQTT_TEXT && (decodedTelegram.unit_enum != UNIT_NONE) && decodedTelegram.unit_mqtt[0]) {
           appendStringBuffer(&sb_payload, " (%s)", decodedTelegram.unit_mqtt);
         }
         appendStringBuffer(&sb_payload, "\",\"device\":{\"name\":\"%s\",\"identifiers\":\"%s-%02X%02X%02X%02X%02X%02X\",\"child_device\":{\"identifiers\":\"%s-%02X%02X%02X%02X%02X%02X-%d\",\"name\":\"%s\"},\"manufacturer\":\"bsb-lan.de\",\"sw_version\":\"" MAJOR "." MINOR "." PATCH "\"}}", MQTTTopicPrefix, MQTTTopicPrefix, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5], MQTTTopicPrefix, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5], decodedTelegram.cat, decodedTelegram.catdescaddr);
-        appendStringBuffer(&sb_topic, "BSB-LAN/%g-%d-%d-%d/config", line, active_cmdtbl[i].dev_fam, active_cmdtbl[i].dev_var, my_dev_serial);
+        appendStringBuffer(&sb_topic, "BSB-LAN/%.7g-%d-%d-%d/config", line, active_cmdtbl[i].dev_fam, active_cmdtbl[i].dev_var, my_dev_serial);
 
         replace_char(MQTTTopic, '.', '-');
         if (!create) {
@@ -610,7 +610,7 @@ void mqtt_callback(char* topic, byte* passed_payload, unsigned int length) {
         if (param.dest_addr > -1 && destAddr != param.dest_addr) {
           set_temp_destination(param.dest_addr);
         }
-        printFmtToDebug("%g!%d \r\n", param.number, param.dest_addr);
+        printFmtToDebug("%.7g!%d \r\n", param.number, param.dest_addr);
         query(param.number);
         if ((LoggingMode & CF_LOGMODE_MQTT) && (LoggingMode & CF_LOGMODE_MQTT_ONLY_LOG_PARAMS)) {   // If only log parameters are sent to MQTT broker, we need an exemption here if /poll is used via MQTT. Otherwise, query() will publish the parameter anyway.
           mqtt_sendtoBroker(param);
@@ -662,9 +662,9 @@ void mqtt_callback(char* topic, byte* passed_payload, unsigned int length) {
   }
 
   if (setmode == 2) { //query
-    printFmtToDebug("%g!%d \r\n", param.number, param.dest_addr);
+    printFmtToDebug("%.7g!%d \r\n", param.number, param.dest_addr);
   } else { //command to heater
-    printFmtToDebug("%s%g!%d=%s \r\n", (setmode==1?"S":"I"), param.number, param.dest_addr, payload);
+    printFmtToDebug("%s%.7g!%d=%s \r\n", (setmode==1?"S":"I"), param.number, param.dest_addr, payload);
     set(param.number,payload,setmode);  //command to heater
   }
   query(param.number);
