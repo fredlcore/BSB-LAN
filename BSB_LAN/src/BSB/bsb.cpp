@@ -21,6 +21,9 @@ BSB::BSB(uint8_t rx, uint8_t tx, uint8_t addr, uint8_t d_addr) {
   destAddr=d_addr;
   rx_pin=rx;
   tx_pin=tx;
+  waitHook = nullptr;
+  hookRunning = false;
+  lastHookMs = 0;
 
   serial = &Serial1;
 #if !defined(ESP32)
@@ -179,6 +182,11 @@ bool BSB::Monitor(byte* msg) {
 bool BSB::GetMessage(byte* msg) {
   byte i=0;
   uint8_t read;
+
+  if (hookRunning) {
+    Serial.println("Bus access refused inside wait hook");
+    return false;
+  }
 
   while (serial->available() > 0 && i < 33) {
     // Read serial data...
@@ -352,6 +360,10 @@ uint16_t BSB::_crc_xmodem_update (uint16_t crc, uint8_t data) {
 // Low-Level sending of message to bus
 int8_t BSB::_send(byte* msg) {
   byte data;
+  if (hookRunning) {
+    Serial.println("Bus access refused inside wait hook");
+    return BUS_NOTFREE;
+  }
 #if DEBUG_LL  
   print(msg);
 #endif  
@@ -373,7 +385,7 @@ int8_t BSB::_send(byte* msg) {
 #if DEBUG_LL
           Serial.println("Activity on the bus while waiting, retrying...");
 #endif
-          delay(146); // Wait the duration of 11 bits at 4800 bps times 32 (maximum telegram size) in ms (*1000) times 2 (because we can just keep waiting for an answer telegram) 
+          serviceWait(146); // Wait the duration of 11 bits at 4800 bps times 32 (maximum telegram size) in ms (*1000) times 2 (because we can just keep waiting for an answer telegram)
           while (serial->available()) {
             char c = readByte();
 #if DEBUG_LL
@@ -494,7 +506,7 @@ die ESP32 ausgeweitet.
         Serial.println(readdata, HEX);
 #endif
         Serial.println("Collision on the bus, retrying...");
-        delay(146);   // Wait the duration of 11 bits at 4800 bps times 32 (maximum telegram size) in ms (*1000) times 2 (because we can just keep waiting for an answer telegram) 
+        serviceWait(146);   // Wait the duration of 11 bits at 4800 bps times 32 (maximum telegram size) in ms (*1000) times 2 (because we can just keep waiting for an answer telegram)
         while (serial->available()) {
           char c = readByte();
 #if DEBUG_LL
@@ -516,6 +528,11 @@ die ESP32 ausgeweitet.
 int8_t BSB::Send(uint8_t type, uint32_t cmd, byte* rx_msg, byte* tx_msg, byte* param, byte param_len, bool wait_for_reply) {
   byte i, len;
   byte length_offset = 0;
+
+  if (hookRunning) {
+    Serial.println("Bus access refused inside wait hook");
+    return BUS_NOTFREE;
+  }
 
     // first two bytes are swapped
     byte A2 = (cmd & 0xff000000) >> 24;
@@ -609,7 +626,8 @@ int8_t BSB::Send(uint8_t type, uint32_t cmd, byte* rx_msg, byte* tx_msg, byte* p
   i=15;
 
   unsigned long timeout = millis() + 3000;
-  while ((i > 0) && (millis() < timeout)) {
+  bool hook_ran = false;
+  while ((i > 0) && (hook_ran || millis() < timeout)) {
     if (GetMessage(rx_msg)) {
 #if DEBUG_LL
       Serial.print(F("\r\nDuration until answer received: "));
@@ -636,7 +654,13 @@ int8_t BSB::Send(uint8_t type, uint32_t cmd, byte* rx_msg, byte* tx_msg, byte* p
 #endif
         }
       }
+    } else if (waitHook != nullptr && millis() < timeout && millis() - lastHookMs >= BUS_WAIT_HOOK_INTERVAL_MS) {
+      runWaitHook();
+      // Frames may have arrived during the hook: read all of them, even if the timeout has passed meanwhile.
+      // A frame failing its CRC or length check still ends this, even with our reply behind it.
+      hook_ran = true;
     } else {
+      hook_ran = false;
       delayMicroseconds(205);
     }
   }
@@ -646,6 +670,41 @@ int8_t BSB::Send(uint8_t type, uint32_t cmd, byte* rx_msg, byte* tx_msg, byte* p
   print(tx_msg);
 
   return BUS_NOMATCH;
+}
+
+void BSB::setWaitHook(BusWaitHook hook) {
+  waitHook = hook;
+}
+
+bool BSB::inWaitHook() {
+  return hookRunning;
+}
+
+// Waits ms, or longer if the hook overruns, calling the hook whenever it is due: when
+// BUS_WAIT_HOOK_INTERVAL_MS have passed since the end of its last call. serviceWait(0) calls it if due.
+// Without a hook, or from inside it, this is delay(ms).
+void BSB::serviceWait(unsigned long ms) {
+  if (waitHook == nullptr || hookRunning) {
+    delay(ms);
+    return;
+  }
+  unsigned long start = millis();
+  while (true) {
+    if (waitHook != nullptr && millis() - lastHookMs >= BUS_WAIT_HOOK_INTERVAL_MS) {  // The hook may unregister itself.
+      runWaitHook();
+    }
+    if (millis() - start >= ms) {
+      return;
+    }
+    delay(1);
+  }
+}
+
+void BSB::runWaitHook() {
+  hookRunning = true;
+  waitHook();
+  hookRunning = false;
+  lastHookMs = millis();  // Count the interval from the end of the call, so that a slow hook leaves the driver time to read the bus.
 }
 
 bool BSB::rx_pin_read() {

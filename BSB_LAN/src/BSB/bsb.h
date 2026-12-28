@@ -20,6 +20,16 @@
 #define BUS_NOTFREE -1
 #define BUS_NOMATCH -2
 
+// Optional function the driver calls during its long waits (backoffs, reply
+// wait, and serviceWait()), never more often than once every
+// BUS_WAIT_HOOK_INTERVAL_MS, counted from the end of one call to the start of
+// the next. It must not access the bus: Send(), _send() and GetMessage()
+// refuse while it runs. It must not reconfigure the driver either
+// (setBusType(), setBusDest(), enableInterface(), disableInterface(),
+// Monitor()).
+typedef void (*BusWaitHook)();
+#define BUS_WAIT_HOOK_INTERVAL_MS 10
+
 // See this page for further details:
 // http://www.mikrocontroller.net/topic/218643
 /*
@@ -64,6 +74,10 @@ public:
   int8_t Send(uint8_t type, uint32_t cmd, byte* rx_msg, byte* tx_msg, byte* param=NULL, byte param_len=0, bool wait_for_reply=true);
   int8_t _send(byte* msg);
 
+  void setWaitHook(BusWaitHook hook);
+  void serviceWait(unsigned long ms); // waits at least ms, calling the hook whenever it is due
+  bool inWaitHook();
+
 private:
   uint8_t myAddr;
   uint8_t destAddr;
@@ -78,6 +92,10 @@ private:
   uint16_t _crc_xmodem_update (uint16_t crc, uint8_t data);
   uint8_t readByte();
   bool rx_pin_read();
+  BusWaitHook waitHook;
+  bool hookRunning;
+  unsigned long lastHookMs;  // end of the last hook call
+  void runWaitHook();
 
   Stream* serial;  // Bus interface. Point to Software or HarwareSerial
 };
