@@ -768,6 +768,7 @@ typedef enum{
   VT_UINT,              //  3 Byte - 1 enable 0x01 / value
   VT_UINT_N,            //  3 Byte - 1 enable 0x06 / value
   VT_UINT_HALF,         //  3 Byte - 1 enable 0x01 / value / 2
+  VT_UINT2,             //  3 Byte - 1 enable / value / 5
   VT_UINT2_N,           //  3 Byte - 1 enable / value / 5
   VT_UINT5,             //  3 Byte - 1 enable / value * 5
   VT_UINT10,            //  3 Byte - 1 enable / value / 10
@@ -824,8 +825,8 @@ const units optbl[]={
 {VT_BIT,              1.0,    1, 1,        DT_BITS, 0,  UNIT_NONE,         STR_BIT              },
 {VT_BYTE,             1.0,    1, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE             },
 {VT_BYTE_N,           1.0,    6, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE             },
-{VT_BYTE5,            5.0,    1, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE5            },
-{VT_BYTE5_N,          5.0,    6, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE5            },
+{VT_BYTE5,            5.0,    1, 1,        DT_VALS, 1,  UNIT_NONE,         STR_BYTE5            },
+{VT_BYTE5_N,          5.0,    6, 1,        DT_VALS, 1,  UNIT_NONE,         STR_BYTE5            },
 {VT_BYTE10,           10.0,   1, 1,        DT_VALS, 1,  UNIT_NONE,         STR_BYTE10           },
 {VT_BYTE10_N,         10.0,   6, 1,        DT_VALS, 1,  UNIT_NONE,         STR_BYTE10           },
 {VT_BYTE2,            2.0,    1, 1,        DT_VALS, 1,  UNIT_NONE,         STR_BYTE2            },
@@ -947,6 +948,7 @@ const units optbl[]={
 {VT_UINT,             1.0,    1, 2,        DT_VALS, 0,  UNIT_NONE,         STR_UINT             },
 {VT_UINT_N,           1.0,    6, 2,        DT_VALS, 0,  UNIT_NONE,         STR_UINT             },
 {VT_UINT_HALF,        2.0,    6, 2,        DT_VALS, 0,  UNIT_NONE,         STR_UINT_HALF       },
+{VT_UINT2,            5.0,    1, 2,        DT_VALS, 1,  UNIT_NONE,         STR_UINT2            },
 {VT_UINT2_N,          5.0,    6, 2,        DT_VALS, 1,  UNIT_NONE,         STR_UINT2            },
 {VT_UINT5,            0.2,    1, 2,        DT_VALS, 0,  UNIT_NONE,         STR_UINT5            },
 {VT_UINT10,           10.0,   6, 2,        DT_VALS, 1,  UNIT_NONE,         STR_UINT10           },
