@@ -645,6 +645,7 @@ typedef enum{
   VT_BIT,               //  2 Byte - 1 enable 0x01 / value
   VT_BYTE,              //  2 Byte - 1 enable 0x01 / value
   VT_BYTE_N,            //  2 Byte - 1 enable 0x06 / value
+  VT_BYTE5,             //  2 Byte - 1 enable 0x01 / value/5
   VT_BYTE5_N,           //  2 Byte - 1 enable 0x06 / value/5
   VT_BYTE10,            //  2 Byte - 1 enable 0x01 / value/10
   VT_BYTE10_N,          //  2 Byte - 1 enable 0x01 / value/10
@@ -823,6 +824,7 @@ const units optbl[]={
 {VT_BIT,              1.0,    1, 1,        DT_BITS, 0,  UNIT_NONE,         STR_BIT              },
 {VT_BYTE,             1.0,    1, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE             },
 {VT_BYTE_N,           1.0,    6, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE             },
+{VT_BYTE5,            5.0,    1, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE5            },
 {VT_BYTE5_N,          5.0,    6, 1,        DT_VALS, 0,  UNIT_NONE,         STR_BYTE5            },
 {VT_BYTE10,           10.0,   1, 1,        DT_VALS, 1,  UNIT_NONE,         STR_BYTE10           },
 {VT_BYTE10_N,         10.0,   6, 1,        DT_VALS, 1,  UNIT_NONE,         STR_BYTE10           },

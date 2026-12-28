@@ -3227,6 +3227,7 @@ int set(float line      // the ProgNr of the heater parameter
     case VT_BIT:
     case VT_BYTE:
     case VT_BYTE_N:
+    case VT_BYTE5:
     case VT_BYTE5_N:
     case VT_BYTE10:
     case VT_BYTE10_N:

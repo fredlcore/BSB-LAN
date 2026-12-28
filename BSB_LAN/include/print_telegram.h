@@ -1043,6 +1043,7 @@ void printTelegram(byte* msg, float query_line) {
             case VT_VOLTAGE_N: // u8
               printFIXPOINT_BYTE(msg,data_len,decodedTelegram.operand,decodedTelegram.precision);
               break;
+            case VT_BYTE5: // u8 / 5.0
             case VT_BYTE5_N: // u8 / 5.0
             case VT_BYTE10: // u8 / 10.0
             case VT_BYTE10_N: // u8 / 10.0
