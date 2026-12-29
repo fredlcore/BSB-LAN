@@ -112,6 +112,12 @@ Here are some testimonials from users about the BSB-LAN project:
 
 ---
 
+
+<B><I>Das Paket ist gestern angekommen und gerade hab ich alles angeschlossen. Mit der ausführlichen Doku und den Videos ist das wirklich für Jeden zu schaffen. Hat auf Anhieb alles funktioniert und dauert maximal ein paar Minuten. Ganz große Klasse was du da aufgebaut hast! Ich muss hier auch auf jeden Fall auch mein Lob für das Case aussprechen. Gefällt mir mit dem BSB-Lan Branding sehr gut ;)</I></B>  
+*Elias from Germany*
+
+---
+
 <B><I>Ich möchte mich auch noch für dieses tolle Projekt bedanken. Bisher hat alles einwandfrei funktioniert. Die Dokumentation ist top und die Interaktion per E-Mail war schnell und kompetent.</I></B>  
 *Ralf from Germany*
 

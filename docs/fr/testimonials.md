@@ -103,6 +103,11 @@ Hier finden sich einige Testimonials von BSB-LAN Usern:
 
 ---
 
+<B><I>Das Paket ist gestern angekommen und gerade hab ich alles angeschlossen. Mit der ausführlichen Doku und den Videos ist das wirklich für Jeden zu schaffen. Hat auf Anhieb alles funktioniert und dauert maximal ein paar Minuten. Ganz große Klasse was du da aufgebaut hast! Ich muss hier auch auf jeden Fall auch mein Lob für das Case aussprechen. Gefällt mir mit dem BSB-Lan Branding sehr gut ;)</I></B>  
+*Elias d'Allemagne*
+
+---
+
 <B><I>Es ist unglaublich, dass alles out of the box beim ersten Versuch läuft!</I></B>  
 *Svetozar d'Allemagne*
 
