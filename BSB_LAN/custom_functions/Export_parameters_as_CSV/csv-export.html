@@ -20,14 +20,14 @@ progress{width:100%}
 <label><input type="checkbox" id="all" checked> <span id="allText"></span></label>
 <div id="cats"></div>
 </fieldset>
-<button id="start" disabled></button><button id="stop" disabled></button>
+<button id="start" disabled></button><button id="stop" disabled></button><button id="back"></button>
 <progress id="progress" value="0" max="1"></progress>
 <p id="state"></p>
 <script>
 const words={
-  en:['Export all parameters as CSV','Each parameter is queried from the heating system one after the other. Depending on the number of parameters, this takes a few minutes.','Categories','All','Export','Stop','Loading categories...','Querying %1 of %2 parameters...','Done: %1 parameters exported.','Stopped.','This page must be opened from BSB-LAN (/bsb-web/).'],
-  de:['Alle Parameter als CSV exportieren','Jeder Parameter wird nacheinander von der Heizung abgefragt. Je nach Anzahl der Parameter dauert das einige Minuten.','Kategorien','Alle','Exportieren','Abbrechen','Lade Kategorien...','Frage %1 von %2 Parametern ab...','Fertig: %1 Parameter exportiert.','Abgebrochen.','Diese Seite muss von BSB-LAN aus geöffnet werden (/bsb-web/).'],
-  fr:['Exporter tous les paramètres en CSV','Chaque paramètre est interrogé l\'un après l\'autre auprès du système de chauffage. Selon le nombre de paramètres, cela prend quelques minutes.','Catégories','Toutes','Exporter','Arrêter','Chargement des catégories...','Interrogation de %1 sur %2 paramètres...','Terminé : %1 paramètres exportés.','Arrêté.','Cette page doit être ouverte depuis BSB-LAN (/bsb-web/).']};
+  en:['Export all parameters as CSV','Each parameter is queried from the heating system one after the other. Depending on the number of parameters, this takes a few minutes.','Categories','All','Export','Stop','Loading categories...','Querying %1 of %2 parameters...','Done: %1 parameters exported.','Stopped.','This page must be opened from BSB-LAN (/bsb-web/).','Back'],
+  de:['Alle Parameter als CSV exportieren','Jeder Parameter wird nacheinander von der Heizung abgefragt. Je nach Anzahl der Parameter dauert das einige Minuten.','Kategorien','Alle','Exportieren','Abbrechen','Lade Kategorien...','Frage %1 von %2 Parametern ab...','Fertig: %1 Parameter exportiert.','Abgebrochen.','Diese Seite muss von BSB-LAN aus geöffnet werden (/bsb-web/).','Zurück'],
+  fr:['Exporter tous les paramètres en CSV','Chaque paramètre est interrogé l\'un après l\'autre auprès du système de chauffage. Selon le nombre de paramètres, cela prend quelques minutes.','Catégories','Toutes','Exporter','Arrêter','Chargement des catégories...','Interrogation de %1 sur %2 paramètres...','Terminé : %1 paramètres exportés.','Arrêté.','Cette page doit être ouverte depuis BSB-LAN (/bsb-web/).','Retour']};
 const lang=words[navigator.language.split(/[-_]/)[0].toLowerCase()]?navigator.language.split(/[-_]/)[0].toLowerCase():'en';
 function t(n,a,b){return words[lang][n].replace('%1',a).replace('%2',b)}
 // Requests are relative to the page, so a passkey in the URL (/<passkey>/bsb-web/...) is kept.
@@ -100,6 +100,7 @@ async function start(){
 
 async function init(){
   ['title','hint','legend','allText','start','stop'].forEach((id,n)=>$(id).textContent=t(n));
+  $('back').textContent=t(11);
   if(location.protocol==='file:'){$('state').textContent=t(10);return}
   $('state').textContent=t(6);
   try{
@@ -122,6 +123,7 @@ async function init(){
 $('all').onchange=e=>document.querySelectorAll('#cats input').forEach(b=>b.checked=e.target.checked);
 $('start').onclick=start;
 $('stop').onclick=()=>controller&&controller.abort();
+$('back').onclick=()=>location.href=apiBase;
 init();
 </script>
 </body>
