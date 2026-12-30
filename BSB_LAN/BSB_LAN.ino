@@ -3370,10 +3370,10 @@ int set(float line      // the ProgNr of the heater parameter
       if (val[0]!='\0' && strcmp(val, "---")) {
         uint8_t h=atoi(val);
         uint8_t m=0;
-        while (*val!='\0' && *val!=':' && *val!='.') val++;
-        if (*val==':' || *val=='.') {
-          val++;
-          m=atoi(val);
+        const char* p=val;       // keep val as it is, an empty val means "disable" further down
+        while (*p!='\0' && *p!=':' && *p!='.') p++;
+        if (*p==':' || *p=='.') {
+          m=atoi(p+1);
         }
         param[0]=decodedTelegram.enable_byte;  //enable
         param[1]= h;
