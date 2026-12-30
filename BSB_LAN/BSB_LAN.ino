@@ -6511,7 +6511,7 @@ next_parameter:
                 if (!been_here) been_here = true; else printToWebClient(",\r\n");
                 int status = set(json_parameter, json_value_string, json_type);
                 strcpy(decodedTelegram.value, json_value_string);
-                if ((LoggingMode & CF_LOGMODE_MQTT) && !(LoggingMode & CF_LOGMODE_MQTT_ONLY_LOG_PARAMS)) {   // If not only log parameters are sent to MQTT broker, we need to send it here due to lack of a query() call.
+                if (status == 1 && (LoggingMode & CF_LOGMODE_MQTT) && !(LoggingMode & CF_LOGMODE_MQTT_ONLY_LOG_PARAMS)) {   // If not only log parameters are sent to MQTT broker, we need to send it here due to lack of a query() call.
                   LogToMQTT(json_parameter);
                 }
                 printFmtToWebClient("  \"%.7g\": {\r\n    \"status\": %d,\r\n    \"destination\": %d\r\n  }", json_parameter, status, tempDestAddr);
