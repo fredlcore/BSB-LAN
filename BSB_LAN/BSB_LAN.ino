@@ -3332,25 +3332,7 @@ int set(float line      // the ProgNr of the heater parameter
     case VT_DWORD_N:
     case VT_DWORD10:
       {
-      char* val1 = (char *)val;
-      if (val[0] == '-') {
-        val1++;
-      }
-      uint32_t t = atoi(val1) * decodedTelegram.operand;
-      val1 = strchr(val, '.');
-      if(val1) {
-        val1++;
-        int len = strlen(val1);
-        uint32_t tpart = atoi(val1) * decodedTelegram.operand;
-        for(int d = 0; d < len; d++) {
-          if(tpart % 10 > 4 && d + 1 == len) tpart += 10; //rounding
-          tpart /= 10;
-        }
-        t += tpart;
-      }
-      if (val[0] == '-') {
-        t = -1 * (int) t;
-      }
+      uint32_t t = llround(atof(val) * decodedTelegram.operand);
       for (int x=decodedTelegram.payload_length;x>0;x--) {
         param[decodedTelegram.payload_length-x+1] = (t >> ((x-1)*8)) & 0xff;
       }
