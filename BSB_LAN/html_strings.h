@@ -426,7 +426,15 @@ const char header_html[] =
   "td{vertical-align:top}" NEWLINE
   "td.header{vertical-align:middle}" NEWLINE
   "svg.logo{height:clamp(2rem,10vw,8.5rem)}" NEWLINE
-  "input{width:100%;box-sizing:border-box}select{width:100%}</style>" NEWLINE
+  "input{width:100%;box-sizing:border-box}select{width:100%}" NEWLINE
+  // dark mode: follows the setting of the browser / operating system, light mode is unchanged
+  ":root{color-scheme:light dark}" NEWLINE
+  "@media(prefers-color-scheme:dark){" NEWLINE
+  "body{background:#1e1e1e;color:#ddd}" NEWLINE
+  "A:link,A:visited{color:#8ab4f8}A:hover,A:focus{color:#ffb4a8;background-color:#4a4400}" NEWLINE
+  "tr[bgcolor]{background-color:#333}font[color]{color:inherit}svg text{fill:#ddd}" NEWLINE
+  "svg.logo{background-color:transparent!important;fill:#ddd}" NEWLINE
+  "body .c3-tooltip{background-color:#333}body th{background-color:#444}}</style>" NEWLINE
   "</head><body>";
 const char header_html2[] =
   "<script>function set(p,d){" NEWLINE
