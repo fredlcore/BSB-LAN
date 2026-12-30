@@ -12,15 +12,18 @@
  * *************************************************************** */
 void printBIT(byte *msg,byte data_len) {
   int len = 0;
-  if (data_len == 2 || data_len == 3) {
-    if (msg[bus->getPl_start()]==0 || data_len == 3) {
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
+
+  if (data_len == 2 || data_len == 3 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || data_len == 3 || special_offset > 0) {
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
       if (bus->getBusType() == BUS_PPS) {
         for (int i=7;i>=0;i--) {
           len += sprintf(decodedTelegram.value+len,"%d",msg[bus->getPl_start()+data_len-2] >> i & 1);
         }
       } else {
         for (int i=7;i>=0;i--) {
-          len += sprintf(decodedTelegram.value+len,"%d",msg[bus->getPl_start()+1+data_len-2] >> i & 1);
+          len += sprintf(decodedTelegram.value+len,"%d",msg[bus->getPl_start()+1+data_len-2+(special_offset & 0x0F)] >> i & 1);
         }
       }
     } else {
@@ -70,10 +73,12 @@ void printCustomBIT(byte *msg,byte idx) {
 void printBYTE(byte *msg,byte data_len) {
 //  uint8_t pps_offset = (msg[0] == 0x17 && pps_write != 1 && bus->getBusType() == BUS_PPS);
 
-  if (data_len == 2 || bus->getBusType() == BUS_PPS) {
-    if (msg[bus->getPl_start()]==0 || bus->getBusType() == BUS_PPS) {
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
+  if (data_len == 2 || bus->getBusType() == BUS_PPS || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || bus->getBusType() == BUS_PPS || special_offset > 0) {
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
 //      sprintf(decodedTelegram.value,"%d",msg[bus->getPl_start()+1+pps_offset]);
-      sprintf(decodedTelegram.value,"%d",msg[bus->getPl_start()+1]);
+      sprintf(decodedTelegram.value,"%d",msg[bus->getPl_start()+1+(special_offset & 0x0F)]);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
     }
@@ -99,9 +104,11 @@ void printBYTE(byte *msg,byte data_len) {
  * *************************************************************** */
 void printWORD(byte *msg,byte data_len, float divisor) {
   long lval;
-  if (data_len == 3) {
-    if (msg[bus->getPl_start()]==0) {
-      lval=((long(msg[bus->getPl_start()+1])<<8)+long(msg[bus->getPl_start()+2])) / divisor;
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
+  if (data_len == 3 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || special_offset > 0) {
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
+      lval=((long(msg[bus->getPl_start()+1+(special_offset & 0x0F)])<<8)+long(msg[bus->getPl_start()+2+(special_offset & 0x0F)])) / divisor;
       sprintf(decodedTelegram.value,"%ld",lval);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
@@ -128,16 +135,18 @@ void printWORD(byte *msg,byte data_len, float divisor) {
  * *************************************************************** */
 void printSINT(byte *msg,byte data_len, float multiplier) {
   int16_t lval;
-  if (data_len == 3) {
-    if (msg[bus->getPl_start()]==0) {
-      lval=(((int16_t)(msg[bus->getPl_start()+1])<<8) + (int16_t)(msg[bus->getPl_start()+2])) * multiplier;
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
+  if (data_len == 3 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || special_offset > 0) {
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
+      lval=(((int16_t)(msg[bus->getPl_start()+1+(special_offset & 0x0F)])<<8) + (int16_t)(msg[bus->getPl_start()+2+(special_offset & 0x0F)])) * multiplier;
       sprintf(decodedTelegram.value,"%d",lval);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
     }
     printDebugValueAndUnit(decodedTelegram.value, decodedTelegram.unit);
   } else {
-    printFmtToDebug("WORD len error len!=3: ");
+    printFmtToDebug("SINT len error len!=3: ");
     prepareToPrintHumanReadableTelegram(msg, data_len, bus->getPl_start());
     decodedTelegram.error = 256;
   }
@@ -156,10 +165,13 @@ void printSINT(byte *msg,byte data_len, float multiplier) {
  *
  * *************************************************************** */
  void printDWORD(byte *msg, byte data_len, float divider) {
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
+
    long lval;
    if (data_len == 5) {
-     if (msg[bus->getPl_start()]==0) {
-       lval=((long(msg[bus->getPl_start()+1])<<24)+(long(msg[bus->getPl_start()+2])<<16)+(long(msg[bus->getPl_start()+3])<<8)+long(msg[bus->getPl_start()+4]))/divider;
+     if (msg[bus->getPl_start()]==0 || special_offset > 0) {
+       if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
+       lval=((long(msg[bus->getPl_start()+1+(special_offset & 0x0F)])<<24)+(long(msg[bus->getPl_start()+2+(special_offset & 0x0F)])<<16)+(long(msg[bus->getPl_start()+3+(special_offset & 0x0F)])<<8)+long(msg[bus->getPl_start()+4+(special_offset & 0x0F)]))/divider;
        sprintf(decodedTelegram.value,"%ld",lval);
      } else {
        undefinedValueToBuffer(decodedTelegram.value);
@@ -223,12 +235,13 @@ void printFIXPOINT(byte *msg,byte data_len,float divider,int precision) {
   float dval;
 //  int8_t pps_offset = (((pps_write == 1 && msg[0] != 0x00) || (pps_write != 1 && msg[0] != 0x17 && msg[0] != 0x00)) && bus->getBusType() == BUS_PPS);
   int8_t pps_offset = (bus->getBusType() == BUS_PPS);
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
 
-  if (data_len == 3 || data_len == 5) {
-    if (msg[bus->getPl_start()]==0 || bus->getBusType() == BUS_PPS || (decodedTelegram.flags & FL_SPECIAL_INF)) {
-      if (data_len == 3) {
-        if (decodedTelegram.flags & FL_SPECIAL_INF) {
-          dval=float((int16_t)(msg[bus->getPl_start()] << 8) + (int16_t)msg[bus->getPl_start()+1]) / divider;
+  if (data_len == 3 || data_len == 5 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || bus->getBusType() == BUS_PPS || (decodedTelegram.flags & FL_SPECIAL_INF) || special_offset > 0) {
+      if (data_len == 3 || special_offset > 0) {
+        if (decodedTelegram.flags & FL_SPECIAL_INF || special_offset > 0) {
+          dval=float((int16_t)(msg[bus->getPl_start()+(special_offset & 0x0F)] << 8) + (int16_t)msg[bus->getPl_start()+1+(special_offset & 0x0F)]) / divider;
         } else {
           dval=float((int16_t)(msg[bus->getPl_start()+1-pps_offset] << 8) + (int16_t)msg[bus->getPl_start()+2-pps_offset]) / divider;
         }
@@ -261,10 +274,12 @@ void printFIXPOINT(byte *msg,byte data_len,float divider,int precision) {
  * *************************************************************** */
 void printFIXPOINT_DWORD(byte *msg,byte data_len,float divider,int precision) {
   float dval;
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
 
-  if (data_len == 5) {
-    if (msg[bus->getPl_start()]==0) {
-      dval=float((long(msg[bus->getPl_start()+1])<<24)+(long(msg[bus->getPl_start()+2])<<16)+(long(msg[bus->getPl_start()+3])<<8)+long(msg[bus->getPl_start()+4])) / divider;
+  if (data_len == 5 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || special_offset > 0) {
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
+      dval=float((long(msg[bus->getPl_start()+1+(special_offset & 0x0F)])<<24)+(long(msg[bus->getPl_start()+2+(special_offset & 0x0F)])<<16)+(long(msg[bus->getPl_start()+3+(special_offset & 0x0F)])<<8)+long(msg[bus->getPl_start()+4+(special_offset & 0x0F)])) / divider;
       _printFIXPOINT(decodedTelegram.value,dval,precision);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
@@ -291,10 +306,12 @@ void printFIXPOINT_DWORD(byte *msg,byte data_len,float divider,int precision) {
  * *************************************************************** */
 void printFIXPOINT_BYTE(byte *msg,byte data_len,float divider,int precision) {
   float dval;
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
 
-  if (data_len == 2 || (data_len == 3 && (my_dev_fam == 107 || my_dev_fam == 123 || my_dev_fam == 163))) {
-    if (msg[bus->getPl_start()]==0) {
-      dval=float((signed char)msg[bus->getPl_start()+1+(data_len==3)]) / divider;
+  if (data_len == 2 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || special_offset > 0) {
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
+      dval=float((signed char)msg[bus->getPl_start()+1+(special_offset & 0x0F)]) / divider;
       _printFIXPOINT(decodedTelegram.value,dval,precision);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
@@ -321,10 +338,12 @@ void printFIXPOINT_BYTE(byte *msg,byte data_len,float divider,int precision) {
  * *************************************************************** */
 void printFIXPOINT_BYTE_US(byte *msg,byte data_len,float divider,int precision) {
   float dval;
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
 
-  if (data_len == 2) {
-    if (msg[bus->getPl_start()]==0) {
-      dval=float(msg[bus->getPl_start()+1]) / divider;
+  if (data_len == 2 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || special_offset > 0) {
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
+      dval=float(msg[bus->getPl_start()+1+(special_offset & 0x0F)]) / divider;
       _printFIXPOINT(decodedTelegram.value,dval,precision);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
@@ -456,9 +475,12 @@ uint16_t printKat(uint8_t cat, bool print_val, bool debug_output) {
  *
  * *************************************************************** */
 void printCHOICE(byte *msg, byte data_len, uint_farptr_t enumstr, uint16_t enumstr_len) {
-  if (data_len == 2 || bus->getBusType() == BUS_PPS) {
-    if (msg[bus->getPl_start()]==0 || bus->getBusType() == BUS_PPS) {
-      uint16_t search_val = msg[bus->getPl_start()+1] & 1;  // store either 0 or 1 (not 255)
+  uint8_t enum_pos = (decodedTelegram.flags & 0x0000F0000) >> 16;
+  uint8_t enum_len = (decodedTelegram.flags & 0x000F00000) >> 20;
+  if (data_len == 2 || bus->getBusType() == BUS_PPS || enum_len > 0) {
+    if (msg[bus->getPl_start()]==0 || bus->getBusType() == BUS_PPS || enum_len > 0) {
+      if (enum_len > 0) enum_pos--;     // decrement offset to point to the first byte of the telegram payload.
+      uint16_t search_val = msg[bus->getPl_start()+1+enum_pos] & 1;  // store either 0 or 1 (not 255)
       printENUM(enumstr,enumstr_len,search_val,1);
       sprintf(decodedTelegram.value,"%d",search_val);
     } else {
@@ -676,10 +698,11 @@ void printTime(byte *msg,byte data_len) {
  *  Global resources used:
  * *************************************************************** */
 void printLPBAddr(byte *msg,byte data_len) {
+  uint16_t special_offset = decodedTelegram.enumstr_len;  // additional offset encoded into enumstr_len for telegrams that contain multiple parameters.
 
-  if (data_len == 2) {
-    if (msg[bus->getPl_start()]==0) {   // payload Int8 value
-      sprintf(decodedTelegram.value,"%02d.%02d",msg[bus->getPl_start()+1]>>4,(msg[bus->getPl_start()+1] & 0x0F)+1);
+  if (data_len == 2 || special_offset > 0) {
+    if (msg[bus->getPl_start()]==0 || special_offset > 0) {   // payload Int8 value
+      sprintf(decodedTelegram.value,"%02d.%02d",msg[bus->getPl_start()+1+special_offset]>>4,(msg[bus->getPl_start()+1+special_offset] & 0x0F)+1);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
     }
@@ -1075,6 +1098,7 @@ void printTelegram(byte* msg, float query_line) {
             case VT_TEMP_PER_HOUR: // s16 / 64.0 - Wert als Temperatur pro Stunde interpretiert (RAW / 64)
             case VT_CELMIN: // u16 / °Cmin
             case VT_CELMIN_N: // u16 / °Cmin
+            case VT_CEL_PER_MIN_WORD: // u16 / °C/min
             case VT_LITERPERHOUR: // u16 / l/h
             case VT_LITERPERHOUR_N: // u16 / l/h
             case VT_LITERPERHOUR100: // u16 / l/h

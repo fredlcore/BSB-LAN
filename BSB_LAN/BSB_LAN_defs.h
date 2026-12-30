@@ -86,15 +86,48 @@
 #define FL_ENUM_2_1     (2 << 16) + (1 << 20)
 #define FL_ENUM_2_2     (2 << 16) + (2 << 20)
 #define FL_ENUM_3_1     (3 << 16) + (1 << 20)
+#define FL_ENUM_3_2     (3 << 16) + (2 << 20)
 #define FL_ENUM_4_1     (4 << 16) + (1 << 20)
+#define FL_ENUM_4_2     (4 << 16) + (2 << 20)
 #define FL_ENUM_5_1     (5 << 16) + (1 << 20)
+#define FL_ENUM_5_2     (5 << 16) + (2 << 20)
 #define FL_ENUM_6_1     (6 << 16) + (1 << 20)
 #define FL_ENUM_6_2     (6 << 16) + (2 << 20)
 #define FL_ENUM_7_1     (7 << 16) + (1 << 20)
+#define FL_ENUM_7_2     (7 << 16) + (2 << 20)
 #define FL_ENUM_8_1     (8 << 16) + (1 << 20)
+#define FL_ENUM_8_2     (8 << 16) + (2 << 20)
 #define FL_ENUM_9_1     (9 << 16) + (1 << 20)
+#define FL_ENUM_9_2     (9 << 16) + (2 << 20)
 #define FL_ENUM_10_1    (10 << 16) + (1 << 20)
+#define FL_ENUM_10_2    (10 << 16) + (2 << 20)
 #define FL_ENUM_11_1    (11 << 16) + (1 << 20)
+#define FL_ENUM_11_2    (11 << 16) + (2 << 20)
+#define FL_ENUM_12_1    (12 << 16) + (1 << 20)
+#define FL_ENUM_12_2    (12 << 16) + (2 << 20)
+#define FL_ENUM_13_1    (13 << 16) + (1 << 20)
+#define FL_ENUM_13_2    (13 << 16) + (2 << 20)
+#define FL_ENUM_14_1    (14 << 16) + (1 << 20)
+#define FL_ENUM_14_2    (14 << 16) + (2 << 20)
+#define FL_ENUM_15_1    (15 << 16) + (1 << 20)
+#define FL_ENUM_15_2    (15 << 16) + (2 << 20)
+
+#define FL_POS_0        (0 << 16) + (1 << 20)
+#define FL_POS_1        (1 << 16) + (1 << 20)
+#define FL_POS_2        (2 << 16) + (1 << 20)
+#define FL_POS_3        (3 << 16) + (1 << 20)
+#define FL_POS_4        (4 << 16) + (1 << 20)
+#define FL_POS_5        (5 << 16) + (1 << 20)
+#define FL_POS_6        (6 << 16) + (1 << 20)
+#define FL_POS_7        (7 << 16) + (1 << 20)
+#define FL_POS_8        (8 << 16) + (1 << 20)
+#define FL_POS_9        (9 << 16) + (1 << 20)
+#define FL_POS_10       (10 << 16) + (1 << 20)
+#define FL_POS_11       (11 << 16) + (1 << 20)
+#define FL_POS_12       (12 << 16) + (1 << 20)
+#define FL_POS_13       (13 << 16) + (1 << 20)
+#define FL_POS_14       (14 << 16) + (1 << 20)
+#define FL_POS_15       (15 << 16) + (1 << 20)
 
 /* heating systems */
 #define DEV_021_ALL  21,255 // RVL470
@@ -912,7 +945,7 @@ const units optbl[]={
 {VT_PRESSURE_1000,    1000.0, 0, 2,        DT_VALS, 1,  UNIT_BAR,          STR_PRESSURE_1000    },
 {VT_PROPVAL,          16.0,   1, 2,        DT_VALS, 2,  UNIT_NONE,         STR_PROPVAL          },
 {VT_PPM,              1.0,    0, 2,        DT_VALS, 0,  UNIT_PPM,          STR_PPM              },
-{VT_CEL_PER_MIN_WORD, 1.0,    1, 2,        DT_VALS, 0,  UNIT_SEC,          STR_TEMP_PER_MIN     },
+{VT_CEL_PER_MIN_WORD, 1.0,    1, 2,        DT_VALS, 0,  UNIT_TEMP_PER_MIN, STR_TEMP_PER_MIN     },
 {VT_TEMP_PER_HOUR,    1.0,    6, 1,        DT_VALS, 0,  UNIT_TEMP_PER_HOUR,STR_TEMP_PER_HOUR    },
 {VT_MSECONDS_WORD,    1.0,    1, 2,        DT_VALS, 0,  UNIT_SEC,          STR_MSECONDS_WORD    },
 {VT_MSECONDS_WORD_N,  1.0,    6, 2,        DT_VALS, 0,  UNIT_SEC,          STR_MSECONDS_WORD    },
