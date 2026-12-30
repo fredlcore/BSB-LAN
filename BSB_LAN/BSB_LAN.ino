@@ -2601,7 +2601,12 @@ void generateWebConfigPage(bool printOnly) {
     if(!printOnly){
       switch (cfg.input_type) {
         case CPI_TEXT:
-        printFmtToWebClient("<input type='%s' id='option_%d' name='option_%d' ", cfg.flags & OPT_FL_PASSWORD ? "password":"text", cfg.id + 1, cfg.id + 1);
+        if (cfg.flags & OPT_FL_PASSWORD) {
+          printToWebClient("<div style='display:flex'><input type='password' autocomplete='new-password' ");
+        } else {
+          printToWebClient("<input type='text' ");
+        }
+        printFmtToWebClient("id='option_%d' name='option_%d' ", cfg.id + 1, cfg.id + 1);
         switch (cfg.var_type) {
           case CDT_MAC:
             printToWebClient("pattern='([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}'");
@@ -2714,7 +2719,10 @@ void generateWebConfigPage(bool printOnly) {
   //Closing tag
     if(!printOnly){
       switch (cfg.input_type) {
-        case CPI_TEXT: printToWebClient("'>"); break;
+        case CPI_TEXT:
+          printToWebClient("'>");
+          if (cfg.flags & OPT_FL_PASSWORD) printToWebClient("<button type='button' onclick=\"var e=this.previousElementSibling;e.type=e.type=='password'?'text':'password'\">&#x1F441;</button></div>");
+          break;
         case CPI_SWITCH:
         case CPI_DROPDOWN: printToWebClient("</select>"); break;
         case CPI_CHECKBOXES: printToWebClient("</div>");break;
