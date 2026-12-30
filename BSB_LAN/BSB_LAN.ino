@@ -6907,9 +6907,8 @@ next_parameter:
               printToWebClient(MENU_TEXT_LGN ": ");
               }
               while (log_token!=0) {
-                log_parameters[token_counter] = parsingStringToParameter(log_token);
-
                 if (token_counter < numLogValues) {
+                  log_parameters[token_counter] = parsingStringToParameter(log_token);
                   printFmtToWebClient("%.7g", log_parameters[token_counter].number);
                   if (log_parameters[token_counter].dest_addr > -1) {
                     printFmtToWebClient("!%d", log_parameters[token_counter].dest_addr);
@@ -7044,9 +7043,8 @@ next_parameter:
                   printToWebClient(MENU_TEXT_24N ": ");
                 }
                 while (avg_token!=0) {
-                  avg_parameters[token_counter] = parsingStringToParameter(avg_token);
-
-                  if (token_counter < numAverages*2) {
+                  if (token_counter < numAverages) {
+                    avg_parameters[token_counter] = parsingStringToParameter(avg_token);
                     printFmtToWebClient("%.7g", avg_parameters[token_counter].number);
                     if (avg_parameters[token_counter].dest_addr > -1) {
                       printFmtToWebClient("!%d", avg_parameters[token_counter].dest_addr);
