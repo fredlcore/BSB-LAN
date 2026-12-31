@@ -698,11 +698,12 @@ void printTime(byte *msg,byte data_len) {
  *  Global resources used:
  * *************************************************************** */
 void printLPBAddr(byte *msg,byte data_len) {
-  uint16_t special_offset = decodedTelegram.enumstr_len;  // additional offset encoded into enumstr_len for telegrams that contain multiple parameters.
+  uint8_t special_offset = (decodedTelegram.flags & 0x000FF0000) >> 16;
 
   if (data_len == 2 || special_offset > 0) {
     if (msg[bus->getPl_start()]==0 || special_offset > 0) {   // payload Int8 value
-      sprintf(decodedTelegram.value,"%02d.%02d",msg[bus->getPl_start()+1+special_offset]>>4,(msg[bus->getPl_start()+1+special_offset] & 0x0F)+1);
+      if (special_offset > 0) special_offset--;     // decrement offset to point to the first byte of the telegram payload.
+      sprintf(decodedTelegram.value,"%02d.%02d",msg[bus->getPl_start()+1+(special_offset & 0x0F)]>>4,(msg[bus->getPl_start()+1+(special_offset & 0x0F)] & 0x0F)+1);
     } else {
       undefinedValueToBuffer(decodedTelegram.value);
     }
