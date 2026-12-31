@@ -608,12 +608,12 @@ int8_t BSB::Send(uint8_t type, uint32_t cmd, byte* rx_msg, byte* tx_msg, byte* p
 
   i=15;
 
-  unsigned long timeout = millis() + 3000;
-  while ((i > 0) && (millis() < timeout)) {
+  unsigned long start_time = millis();
+  while ((i > 0) && (millis() - start_time < 3000)) {
     if (GetMessage(rx_msg)) {
 #if DEBUG_LL
       Serial.print(F("\r\nDuration until answer received: "));
-      Serial.println(3000-(timeout-millis()));
+      Serial.println(millis() - start_time);
       print(rx_msg);
 #endif
       i--;
