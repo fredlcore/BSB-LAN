@@ -179,9 +179,10 @@
 
 #define STR_24A_TEXT "24h average"
 #define S_ERROR "Current error code"
-#define S_ERRPRIO "Error priority"
+#define S_ERRPRIO "Priority"
 #define S_MAINT "Current maintenance code"
-#define S_STATUS2 "Status EE: Output %"
+#define S_LPBSRC "LPB source"
+#define S_STATUS2 "Status EE: Output"
 
 //WEBCONFIG
 #define CF_CONFIG_LEVEL_TEXT "Display extended configuration"

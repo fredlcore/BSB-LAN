@@ -153,9 +153,10 @@
 
 #define STR_24A_TEXT "24h Durchschnittswert"
 #define S_ERROR "Aktueller Fehlercode"
-#define S_ERRPRIO "Fehlerpriorität"
+#define S_ERRPRIO "Priorität"
 #define S_MAINT "Aktueller Wartungscode"
-#define S_STATUS2 "Status EE: Leistung %"
+#define S_LPBSRC "LPB-Quelle"
+#define S_STATUS2 "Status EE: Leistung"
 
 //WEBCONFIG
 #define CF_USEEEPROM_TEXT "Konfiguration aus EEPROM lesen"

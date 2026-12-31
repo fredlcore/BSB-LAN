@@ -113,8 +113,10 @@
 
 #define STR_24A_TEXT "Moyenne 24h"
 #define S_ERROR "Message d'erreur actuel"
-#define S_ERRPRIO "Priorité d'erreur"
+#define S_ERRPRIO "Priorité"
 #define S_MAINT "Signalisation de maintenance actuel"
+#define S_LPBSRC "Source LPB"
+#define S_STATUS2 "Statut EE : puissance"
 
 #define ENUM_CAT_00_TEXT "Heure"
 #define ENUM_CAT_06_TEXT "Progr. de commande horaire 1"
