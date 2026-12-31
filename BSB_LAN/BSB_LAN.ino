@@ -807,11 +807,11 @@ bool handleDumpStatusClient(DumpState state, uint8_t device, uint16_t current, u
 
   char request[64];
   uint8_t pos = 0;
-  unsigned long request_timeout = millis() + 100;
+  unsigned long request_start = millis();
 
   // Nur die erste HTTP-Zeile interessiert uns
   while (statusClient.connected() &&
-         millis() < request_timeout &&
+         millis() - request_start < 100 &&
          pos < sizeof(request) - 1) {
 
     if (statusClient.available()) {
@@ -5571,8 +5571,8 @@ void loop() {
 
             uint32_t cmd_ids[] = {0x053D0001, 0x053D0064, 0x05000066, 0x05000068, 0x05000069, 0x06000066, 0x05000094, 0x05000095, 0x05000096, 0x05000097};
             for (uint i = 0; i<sizeof(cmd_ids)/sizeof(cmd_ids[0]); i++) {
-              timeout = millis() + 6000;
-              while (bus->Send(TYPE_QUR, cmd_ids[i], msg, tx_msg) != BUS_OK && (millis() < timeout)) {
+              timeout = millis();
+              while (bus->Send(TYPE_QUR, cmd_ids[i], msg, tx_msg) != BUS_OK && (millis() - timeout < 6000)) {
                 printTelegram(tx_msg, -1);
                 printTelegram(msg, -1);
                 delay(500);
@@ -5584,8 +5584,8 @@ void loop() {
               printToWebClient("\r\n");
             }
             flushToWebClient();
-            timeout = millis() + 6000;
-            while (bus->Send(TYPE_IQ1, c, msg, tx_msg) != BUS_OK && (millis() < timeout)) {
+            timeout = millis();
+            while (bus->Send(TYPE_IQ1, c, msg, tx_msg) != BUS_OK && (millis() - timeout < 6000)) {
               printTelegram(tx_msg, -1);
               printTelegram(msg, -1);
               printlnToDebug("Didn't receive matching telegram, resending...");
@@ -5595,8 +5595,8 @@ void loop() {
             printTelegram(msg, -1);
             int IA1_max = (msg[7+bus->offset] << 8) + msg[8+bus->offset];
             if (msg[4+bus->offset] == 0x13 && IA1_max > 0) {
-              timeout = millis() + 6000;
-              while (bus->Send(TYPE_IQ2, c, msg, tx_msg) != BUS_OK && (millis() < timeout)) {
+              timeout = millis();
+              while (bus->Send(TYPE_IQ2, c, msg, tx_msg) != BUS_OK && (millis() - timeout < 6000)) {
                 printTelegram(tx_msg, -1);
                 printTelegram(msg, -1);
                 printToWebClient("Didn't receive matching telegram, resending...\r\n");
@@ -5614,9 +5614,9 @@ void loop() {
 #if defined(ESP32)
                 esp_task_wdt_reset();
 #endif
-                timeout = millis() + 6000;
+                timeout = millis();
                 bool valid_response = false;
-                while (millis() < timeout && !valid_response) {
+                while (millis() - timeout < 6000 && !valid_response) {
                   handleDumpStatusClient(dump_state, dump_device, dump_current, dump_total);
                   if (bus->Send(TYPE_IQ1, IA1_counter, msg, tx_msg) != BUS_OK) {
                     printTelegram(tx_msg, -1);
@@ -5704,9 +5704,9 @@ void loop() {
 #if defined(ESP32)
                 esp_task_wdt_reset();
 #endif
-                timeout = millis() + 6000;
+                timeout = millis();
                 bool valid_response = false;
-                while (millis() < timeout && !valid_response) {
+                while (millis() - timeout < 6000 && !valid_response) {
                   handleDumpStatusClient(dump_state, dump_device, dump_current, dump_total);
                   if (bus->Send(TYPE_IQ2, IA2_counter, msg, tx_msg) != BUS_OK) {
                     printTelegram(tx_msg, -1);
@@ -5764,8 +5764,8 @@ void loop() {
               }
 
               if (dump_state == DUMP_FAILED) {
-                unsigned long status_timeout = millis() + 2000;
-                while (millis() < status_timeout && client.connected()) {
+                unsigned long status_start = millis();
+                while (millis() - status_start < 2000 && client.connected()) {
                   if (handleDumpStatusClient(dump_state, dump_device, dump_current, dump_total)) {
                     break;
                   }
@@ -5783,8 +5783,8 @@ void loop() {
 
           if (dump_state == DUMP_RUNNING) {
             dump_state = DUMP_SUCCESS;
-            unsigned long status_timeout = millis() + 2000;
-            while (millis() < status_timeout && client.connected()) {
+            unsigned long status_start = millis();
+            while (millis() - status_start < 2000 && client.connected()) {
               if (handleDumpStatusClient(dump_state, dump_device, dump_current, dump_total)) {
                 break;
               }
@@ -5836,8 +5836,8 @@ void loop() {
               //    Do not wait for a response for INF telegrams.
               uint8_t msg_type = incoming_telegram[4 + bus->offset];
               if ((msg_type & 0x0F) != TYPE_INF) {
-                unsigned long timeout = millis() + 3000;
-                while (millis() < timeout && !bus->GetMessage(response_msg)) {
+                unsigned long timeout_start = millis();
+                while (millis() - timeout_start < 3000 && !bus->GetMessage(response_msg)) {
                   delay(1);
                 }
                 if (response_msg[0] != 0) {
