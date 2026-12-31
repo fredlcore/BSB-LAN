@@ -424,6 +424,11 @@ const char header_html[] =
   "a.logo:hover{background-color:initial;text-decoration:initial}" NEWLINE
   "table{width:100%;max-width:1024px;margin:auto}" NEWLINE
   "td{vertical-align:top}" NEWLINE
+  // lines, stripes and a highlight under the mouse pointer for table rows; the menu (td.header) is left out
+  "table:has(>tbody>tr>td:not(.header)){border-collapse:collapse}" NEWLINE
+  "td:not(.header){padding:4px 6px;border-bottom:1px solid rgba(128,128,128,.3);vertical-align:baseline}" NEWLINE
+  "tr:nth-child(even)>td:not(.header){background-color:rgba(128,128,128,.1)}" NEWLINE
+  "tr:hover>td:not(.header){background-color:rgba(66,133,244,.2)}" NEWLINE
   "td.header{vertical-align:middle}" NEWLINE
   "svg.logo{height:clamp(2rem,10vw,8.5rem)}" NEWLINE
   "input{width:100%;box-sizing:border-box}select{width:100%}</style>" NEWLINE
