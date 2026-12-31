@@ -155,6 +155,7 @@
 #define S_ERROR "S_ERROR"
 #define S_ERRPRIO "S_ERRPRIO"
 #define S_MAINT "S_MAINT"
+#define S_LPBSRC "S_LPBSRC"
 #define S_STATUS2 "S_STATUS2"
 
 //WEBCONFIG

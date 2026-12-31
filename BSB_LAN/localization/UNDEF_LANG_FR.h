@@ -113,6 +113,8 @@
 #undef S_ERROR
 #undef S_ERRPRIO
 #undef S_MAINT
+#undef S_LPBSRC
+#undef S_STATUS2
 #undef ENUM_CAT_00_TEXT
 #undef ENUM_CAT_06_TEXT
 #undef ENUM_CAT_07_TEXT
