@@ -35,6 +35,10 @@ Ethernet, WiFi STA and WiFi AP modes. You can keep all three lines even if you o
 Please note: IPv6 support is still limited in BSB-LAN. Especially functions such as Trusted IP or DHCP still expect IPv4 addresses.
 No further support is provided at this time until further notice.
 
+## Export parameters as CSV
+
+Unlike the other scripts, this is not C code but a single HTML page. Upload `csv-export.html` to `/bsb-web/` and open it in the browser. It queries the values of all parameters (or selected categories) with the existing JSON commands and saves them as a CSV file. No change to the firmware is needed. See the README in the folder for details.
+
 ## Map DS18B20 sensors to custom floats
 
 This script takes the readings of DS18B20 sensors and writes them to the custom floats parameters (20700 and above) for easier access.

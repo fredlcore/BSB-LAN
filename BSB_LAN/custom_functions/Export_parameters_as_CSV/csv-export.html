@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BSB-LAN CSV export</title>
+<style>
+body{font-family:sans-serif;max-width:640px;margin:20px auto;padding:0 15px}
+fieldset{border:1px solid #ccc;margin:10px 0}
+label{display:block;margin:2px 0}
+button{margin:8px 8px 8px 0;padding:6px 12px}
+progress{width:100%}
+</style>
+</head>
+<body>
+<h1>BSB-LAN</h1>
+<h2 id="title"></h2>
+<p id="hint"></p>
+<fieldset><legend id="legend"></legend>
+<label><input type="checkbox" id="all" checked> <span id="allText"></span></label>
+<div id="cats"></div>
+</fieldset>
+<button id="start" disabled></button><button id="stop" disabled></button><button id="back"></button>
+<progress id="progress" value="0" max="1"></progress>
+<p id="state"></p>
+<script>
+const words={
+  en:['Export all parameters as CSV','Each parameter is queried from the heating system one after the other. Depending on the number of parameters, this takes a few minutes.','Categories','All','Export','Stop','Loading categories...','Querying %1 of %2 parameters...','Done: %1 parameters exported.','Stopped.','This page must be opened from BSB-LAN (/bsb-web/).','Back'],
+  de:['Alle Parameter als CSV exportieren','Jeder Parameter wird nacheinander von der Heizung abgefragt. Je nach Anzahl der Parameter dauert das einige Minuten.','Kategorien','Alle','Exportieren','Abbrechen','Lade Kategorien...','Frage %1 von %2 Parametern ab...','Fertig: %1 Parameter exportiert.','Abgebrochen.','Diese Seite muss von BSB-LAN aus geöffnet werden (/bsb-web/).','Zurück'],
+  fr:['Exporter tous les paramètres en CSV','Chaque paramètre est interrogé l\'un après l\'autre auprès du système de chauffage. Selon le nombre de paramètres, cela prend quelques minutes.','Catégories','Toutes','Exporter','Arrêter','Chargement des catégories...','Interrogation de %1 sur %2 paramètres...','Terminé : %1 paramètres exportés.','Arrêté.','Cette page doit être ouverte depuis BSB-LAN (/bsb-web/).','Retour']};
+const lang=words[navigator.language.split(/[-_]/)[0].toLowerCase()]?navigator.language.split(/[-_]/)[0].toLowerCase():'en';
+function t(n,a,b){return words[lang][n].replace('%1',a).replace('%2',b)}
+// Requests are relative to the page, so a passkey in the URL (/<passkey>/bsb-web/...) is kept.
+const apiBase=new URL('../',location.href);
+// Same batch size as the default dashboard.
+const CHUNK=8;
+const ACCESS=['rw','ro','wo'];
+let controller=null;
+
+async function api(path){
+  const r=await fetch(new URL(path,apiBase),{cache:'no-store',credentials:'same-origin',signal:controller?controller.signal:undefined});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  return r.json();
+}
+
+function csvField(v){
+  const s=v===undefined||v===null?'':String(v);
+  return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+
+// categories: list of [number, name]. Returns the CSV text (with BOM so spreadsheet programs detect UTF-8).
+async function exportCsv(categories,progress){
+  const params=[];
+  for(const [cat,catName] of categories){
+    const defs=await api('JK='+cat);
+    Object.keys(defs).sort((a,b)=>parseFloat(a)-parseFloat(b)).forEach(p=>params.push([catName,p]));
+  }
+  const rows=['Category;Parameter;Name;Value;Unit;Description;Access;Error'];
+  for(let i=0;i<params.length;i+=CHUNK){
+    progress(i,params.length);
+    const chunk=params.slice(i,i+CHUNK);
+    const values=await api('JQ='+chunk.map(p=>p[1]).join(','));
+    for(const [catName,p] of chunk){
+      const v=values[p]||{};
+      rows.push([catName,p,v.name,v.value,v.unit,v.desc,ACCESS[v.readwrite],v.error].map(csvField).join(';'));
+    }
+  }
+  progress(params.length,params.length);
+  return '\uFEFF'+rows.join('\r\n')+'\r\n';
+}
+
+function save(text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  a.download='BSB-LAN-parameters-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+const $=id=>document.getElementById(id);
+
+async function start(){
+  const boxes=[...document.querySelectorAll('#cats input:checked')];
+  if(!boxes.length)return;
+  controller=new AbortController();
+  $('start').disabled=true;$('stop').disabled=false;
+  try{
+    const csv=await exportCsv(boxes.map(b=>[b.value,b.dataset.name]),(done,total)=>{$('progress').max=total||1;$('progress').value=done;$('state').textContent=t(7,done,total)});
+    save(csv);
+    $('state').textContent=t(8,csv.split('\r\n').length-2);
+  }catch(e){
+    $('state').textContent=controller.signal.aborted?t(9):e.message;
+  }finally{
+    controller=null;
+    $('start').disabled=false;$('stop').disabled=true;
+  }
+}
+
+async function init(){
+  ['title','hint','legend','allText','start','stop'].forEach((id,n)=>$(id).textContent=t(n));
+  $('back').textContent=t(11);
+  if(location.protocol==='file:'){$('state').textContent=t(10);return}
+  $('state').textContent=t(6);
+  try{
+    const cats=await api('JK=ALL');
+    for(const [cat,c] of Object.entries(cats)){
+      const label=document.createElement('label');
+      const box=document.createElement('input');
+      box.type='checkbox';box.checked=true;box.value=cat;box.dataset.name=c.name;
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(' '+c.name+' ('+c.min+' - '+c.max+')'));
+      $('cats').appendChild(label);
+    }
+    $('state').textContent='';
+    $('start').disabled=false;
+  }catch(e){
+    $('state').textContent=e.message;
+  }
+}
+
+$('all').onchange=e=>document.querySelectorAll('#cats input').forEach(b=>b.checked=e.target.checked);
+$('start').onclick=start;
+$('stop').onclick=()=>controller&&controller.abort();
+$('back').onclick=()=>location.href=apiBase;
+init();
+</script>
+</body>
+</html>
